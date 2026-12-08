@@ -34,17 +34,18 @@ def graph():
 
 
 def stream(question: str, memory: dict | None = None):
-    """Yield (agent, state_update) after every step, so the interface can show the agents working."""
-    for event in graph().stream({"question": question, "memory": memory or {}, "trace": []}, stream_mode="updates"):
-        for agent, update in event.items():
-            yield agent, update
+    """Yield ('agent', (name, state_update)) after every step and ('custom', payload) for live tokens of the answer."""
+    for mode, chunk in graph().stream({"question": question, "memory": memory or {}, "trace": []}, stream_mode=["updates", "custom"]):
+        if mode == "custom":
+            yield "custom", chunk
+        else:
+            for agent, update in chunk.items():
+                yield "agent", (agent, update)
 
 
 def ask(question: str, memory: dict | None = None) -> dict:
     final: dict = {"question": question, "memory": memory or {}}
-    for _, update in stream(question, memory):
-        final.update(update)
+    for kind, payload in stream(question, memory):
+        if kind == "agent":
+            final.update(payload[1])
     return final
-
-
-

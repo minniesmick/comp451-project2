@@ -4,64 +4,92 @@
 @font-face { font-family: "Geist"; src: url(/fonts/geist-latin-ext.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0100-024F, U+1E00-1EFF, U+20A0-20CF; }
 @font-face { font-family: "Geist Mono"; src: url(/fonts/geist-mono-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
 
-/* Mission control: a dark navy field, one cool signal colour for live data, MEF red only for alerts and the focus mark. */
+/* Paper Ops: obsidian and champagne.
+   One signature accent, champagne gold, carries every interaction and every lit server. The rest is a jewel-and-metal vocabulary:
+   the four analysts own amethyst, aqua, gold and ruby; the three rooms own platinum, copper and sage. Green means verified, nothing else. */
 @theme {
-  --color-void: oklch(12.5% 0.03 262);
-  --color-deck: oklch(16.5% 0.035 262);
-  --color-deck-2: oklch(20% 0.04 262);
-  --color-rule: oklch(32% 0.045 262);
-  --color-ink: oklch(95% 0.01 250);
-  --color-ink-2: oklch(78% 0.025 255);
-  --color-ink-3: oklch(66% 0.03 258);
-  --color-signal: oklch(80% 0.13 232);
-  --color-signal-dim: oklch(44% 0.09 235);
-  --color-ok: oklch(80% 0.17 155);
-  --color-alert: oklch(68% 0.21 22);
-  --color-amber: oklch(82% 0.14 80);
-  --color-g-general: oklch(80% 0.13 232);
-  --color-g-nested: oklch(78% 0.15 310);
-  --color-g-bio: oklch(82% 0.16 155);
+  --color-hall: oklch(10.5% 0.016 272);
+  --color-well: oklch(12.5% 0.02 272);
+  --color-floor: oklch(14.5% 0.018 272);
+  --color-floor-2: oklch(18.5% 0.02 272);
+  --color-line: oklch(26% 0.022 272);
+  --color-line-2: oklch(36% 0.03 272);
+  --color-ink: oklch(95% 0.01 85);
+  --color-ink-2: oklch(79% 0.016 85);
+  --color-ink-3: oklch(65% 0.02 85);
+
+  --color-gold: oklch(84% 0.095 86);        /* the one accent */
+  --color-pip: oklch(73% 0.1 305);          /* planner, amethyst */
+  --color-scout: oklch(80% 0.08 205);       /* retriever, aqua */
+  --color-quill: oklch(84% 0.095 86);       /* answerer, gold */
+  --color-stamp: oklch(70% 0.12 12);        /* verifier, ruby */
+
+  --color-room-general: oklch(79% 0.035 250);   /* platinum */
+  --color-room-nested: oklch(72% 0.09 48);      /* copper */
+  --color-room-bio: oklch(78% 0.075 150);       /* sage */
+
+  --color-ok: oklch(80% 0.14 162);          /* verified */
+  --color-warn: oklch(76% 0.13 55);
+
   --font-sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
-  --ease-out-expo: cubic-bezier(.16, 1, .3, 1);
 }
 
-:root { color-scheme: dark; }
+:root { color-scheme: dark; --ease: cubic-bezier(.16, 1, .3, 1); }
 html, body { height: 100%; }
 body {
-  background: var(--color-void);
+  background:
+    radial-gradient(1100px 640px at 8% -12%, oklch(25% 0.07 290 / .5), transparent 62%),
+    radial-gradient(900px 620px at 104% 112%, oklch(26% 0.06 60 / .32), transparent 58%),
+    var(--color-hall);
   color: var(--color-ink);
-  font: 15px/1.55 var(--font-sans);
+  font: 14.5px/1.55 var(--font-sans);
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
 }
-/* a faint survey grid under everything, like a plotting table */
+/* a survey grid fading out towards the edges */
 body::before {
   content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
-  background-image: linear-gradient(var(--color-rule) 1px, transparent 1px), linear-gradient(90deg, var(--color-rule) 1px, transparent 1px);
-  background-size: 56px 56px; opacity: .13;
-  mask-image: radial-gradient(ellipse at 50% 40%, #000 20%, transparent 75%);
+  background-image: linear-gradient(var(--color-line) 1px, transparent 1px), linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+  background-size: 56px 56px; opacity: .1;
+  mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 75%);
 }
-::selection { background: oklch(44% 0.09 235); color: var(--color-ink); }
-:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; border-radius: 6px; }
+::selection { background: oklch(42% 0.07 86); color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; border-radius: 4px; }
 button { cursor: pointer; font: inherit; color: inherit; }
-* { scrollbar-width: thin; scrollbar-color: var(--color-rule) transparent; }
+* { scrollbar-width: thin; scrollbar-color: var(--color-line-2) transparent; }
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-.label { font: 500 11px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--color-ink-3); }
+.display { font-weight: 640; letter-spacing: -.012em; }
+.label { font: 500 10.5px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--color-ink-3); }
 
-.panel { position: relative; background: color-mix(in oklch, var(--color-deck) 88%, transparent); border: 1px solid var(--color-rule); border-radius: 14px; backdrop-filter: blur(10px); }
-/* corner ticks, the one decorative motif: they mark an instrument panel */
-.panel::before, .panel::after { content: ""; position: absolute; width: 10px; height: 10px; border: 1.5px solid var(--color-signal); opacity: .75; pointer-events: none; }
-.panel::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; border-top-left-radius: 14px; }
-.panel::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; border-bottom-right-radius: 14px; }
+/* every panel is a console module: square-ish corners, one hairline, a quiet header */
+.room {
+  position: relative; border: 1px solid transparent; border-radius: 14px;
+  background:
+    linear-gradient(180deg, oklch(17.5% 0.021 272 / .97), oklch(13.5% 0.018 272 / .97)) padding-box,
+    linear-gradient(140deg, color-mix(in oklch, var(--color-gold) 42%, var(--color-line)) 0%, var(--color-line) 30%, var(--color-line) 68%, color-mix(in oklch, var(--color-gold) 18%, var(--color-line)) 100%) border-box;
+  box-shadow: inset 0 1px 0 oklch(100% 0 0 / .05), 0 34px 60px -36px oklch(0% 0 0 / .95), 0 2px 8px -2px oklch(0% 0 0 / .55);
+}
+.tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 4px; font: 500 11px/1.2 var(--font-mono); letter-spacing: .04em; border: 1px solid; }
 
 .md > * + * { margin-top: .7em; }
 .md ol, .md ul { padding-left: 1.3em; }
 .md ol { list-style: decimal; }
 .md ul { list-style: disc; }
-.md li + li { margin-top: .4em; }
+.md li + li { margin-top: .45em; }
 .md strong { font-weight: 620; color: var(--color-ink); }
 
+@keyframes belt { to { stroke-dashoffset: -24; } }
+@keyframes blink-led { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+@keyframes flicker { 0%, 100% { transform: scaleX(.35); } 25% { transform: scaleX(1); } 50% { transform: scaleX(.6); } 75% { transform: scaleX(.85); } }
+@keyframes scan { 0% { transform: translateY(-10%); opacity: 0; } 15% { opacity: .9; } 85% { opacity: .9; } 100% { transform: translateY(110%); opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* the whole console sits in one box so projector mode can scale it without breaking the layout */
+.projector-root { width: 100%; height: 100dvh; }
+html.projector { --pz: 1.22; --color-ink-3: oklch(77% 0.02 85); --color-line: oklch(36% 0.024 272); --color-line-2: oklch(50% 0.03 272); }
+html.projector body::before { display: none; }
+html.projector .projector-root { width: calc(100vw / var(--pz)); height: calc(100dvh / var(--pz)); transform: scale(var(--pz)); transform-origin: 0 0; }

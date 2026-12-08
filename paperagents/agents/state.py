@@ -21,6 +21,7 @@ class State(TypedDict, total=False):
     answer: str
     citations: list[dict]
     items: list[dict]         # structured rows for lists (papers, references)
+    table: dict               # side-by-side facts from the graph (compare questions)
     attempts: int
     # written by the verifier
     verification: dict[str, Any]

@@ -1,0 +1,345 @@
+[
+ {
+  "question": "Which paper introduced the CoNLL-2003 shared task for language-independent named entity recognition?",
+  "type": "lookup",
+  "intent": "details",
+  "seconds": 6.9,
+  "gold": [
+   1
+  ],
+  "retrieved": 1.0,
+  "cited": 1.0,
+  "hit": true,
+  "verified": 1.0,
+  "with_citation": 1.0
+ },
+ {
+  "question": "Which paper proposes entity-aware self-attention for contextualized entity representations?",
+  "type": "lookup",
+  "intent": "qa",
+  "seconds": 6.8,
+  "gold": [
+   9
+  ],
+  "retrieved": 1.0,
+  "cited": 1.0,
+  "hit": true,
+  "verified": 1.0,
+  "with_citation": 1.0
+ },
+ {
+  "question": "Which paper reformulates named entity recognition as a machine reading comprehension problem?",
+  "type": "lookup",
+  "intent": "qa",
+  "seconds": 9.5,
+  "gold": [
+   15
+  ],
+  "retrieved": 1.0,
+  "cited": 1.0,
+  "hit": true,
+  "verified": 1.0,
+  "with_citation": 0.75
+ },
+ {
+  "question": "Which paper treats named entity recognition as dependency parsing?",
+  "type": "lookup",
+  "intent": "qa",
+  "seconds": 7.2,
+  "gold": [
+   13
+  ],
+  "retrieved": 1.0,
+  "cited": 1.0,
+  "hit": true,
+  "verified": 1.0,
+  "with_citation": 0.8
+ },
+ {
+  "question": "Which papers use large language models for named entity recognition?",
+  "type": "lookup",
+  "intent": "compare",
+  "seconds": 6.8,
+  "gold": [
+   10,
+   18
+  ],
+  "retrieved": 0.0,
+  "cited": 0.0,
+  "hit": false,
+  "verified": 1.0,
+  "with_citation": 1.0
+ },
+ {
+  "question": "Which paper introduces contextual string embeddings for sequence labeling?",
+  "type": "lookup",
+  "intent": "qa",
+  "seconds": 6.2,
+  "gold": [
+   6
+  ],
+  "retrieved": 1.0,
+  "cited": 1.0,
+  "hit": true,
+  "verified": 1.0,
+  "with_citation": 1.0
+ },
+ {
+  "question": "Which paper proposes pooled contextualized embeddings?",
+  "type": "lookup",
+  "intent": "qa",
+  "seconds": 7.8,
+  "gold": [
+   7
+  ],
+  "retrieved": 1.0,
+  "cited": 1.0,
+  "hit": true,
+  "verified": 1.0,
+  "with_citation": 0.8
+ },
+ {
+  "question": "Which papers build a layered model for nested named entity recognition?",
+  "type": "lookup",
+  "intent": "qa",
+  "seconds": 9.1,
+  "gold": [
+   11,
+   14
+  ],
+  "retrieved": 1.0,
+  "cited": 1.0,
+  "hit": true,
+  "verified": 1.0,
+  "with_citation": 0.71
+ },
+ {
+  "question": "Which paper uses a two-stage locate and label approach for nested entities?",
+  "type": "lookup",
+  "intent": "qa",
+  "seconds": 6.1,
+  "gold": [
+   16
+  ],
+  "retrieved": 1.0,
+  "cited": 1.0,
+  "hit": true,
+  "verified": 1.0,
+  "with_citation": 1.0
+ },
+ {
+  "question": "Which paper uses span-level graphs for nested named entity recognition?",
+  "type": "lookup",
+  "intent": "qa",
+  "seconds": 7.4,
+  "gold": [
+   17
+  ],
+  "retrieved": 1.0,
+  "cited": 1.0,
+  "hit": true,
+  "verified": 1.0,
+  "with_citation": 0.83
+ },
+ {
+  "question": "Which paper pretrains a language model on scientific text?",
+  "type": "lookup",
+  "intent": "qa",
+  "seconds": 7.5,
+  "gold": [
+   19
+  ],
+  "retrieved": 0.0,
+  "cited": 0.0,
+  "hit": false,
+  "verified": 1.0,
+  "with_citation": 1.0
+ },
+ {
+  "question": "Which paper pretrains language models with document links?",
+  "type": "lookup",
+  "intent": "qa",
+  "seconds": 5.2,
+  "gold": [
+   22
+  ],
+  "retrieved": 1.0,
+  "cited": 1.0,
+  "hit": true,
+  "verified": 1.0,
+  "with_citation": 1.0
+ },
+ {
+  "question": "Which paper evaluates BERT, RoBERTa and XLNet on fine-grained entity recognition?",
+  "type": "lookup",
+  "intent": "qa",
+  "seconds": 6.1,
+  "gold": [
+   25
+  ],
+  "retrieved": 0.0,
+  "cited": 0.0,
+  "hit": false,
+  "verified": 1.0,
+  "with_citation": 0.8
+ },
+ {
+  "question": "Which papers combine bidirectional LSTM, CNN and CRF for sequence labeling?",
+  "type": "lookup",
+  "intent": "qa",
+  "seconds": 15.6,
+  "gold": [
+   3,
+   4
+  ],
+  "retrieved": 0.5,
+  "cited": 0.5,
+  "hit": true,
+  "verified": 1.0,
+  "with_citation": 0.8
+ },
+ {
+  "question": "Which paper studies intent detection and entity extraction for biomedical literature?",
+  "type": "lookup",
+  "intent": "qa",
+  "seconds": 10.3,
+  "gold": [
+   23
+  ],
+  "retrieved": 1.0,
+  "cited": 1.0,
+  "hit": true,
+  "verified": 1.0,
+  "with_citation": 1.0
+ },
+ {
+  "question": "How do Pyramid and Locate and Label differ in handling nested entities?",
+  "type": "compare",
+  "intent": "compare",
+  "seconds": 8.2,
+  "gold": [
+   14,
+   16
+  ],
+  "retrieved": 1.0,
+  "cited": 1.0,
+  "hit": true,
+  "verified": 1.0,
+  "with_citation": 0.83
+ },
+ {
+  "question": "How do BERT and LUKE differ in how they represent entities?",
+  "type": "compare",
+  "intent": "compare",
+  "seconds": 6.7,
+  "gold": [
+   8,
+   9
+  ],
+  "retrieved": 1.0,
+  "cited": 1.0,
+  "hit": true,
+  "verified": 1.0,
+  "with_citation": 1.0
+ },
+ {
+  "question": "Which papers in this collection cite the BERT paper?",
+  "type": "cited_by",
+  "intent": "cited_by",
+  "seconds": 0.8,
+  "gold": [
+   7,
+   9,
+   10,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   24,
+   25
+  ],
+  "got": [
+   7,
+   9,
+   10,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   24,
+   25
+  ],
+  "precision": 1.0,
+  "recall": 1.0
+ },
+ {
+  "question": "Which papers of this collection does the LUKE paper cite?",
+  "type": "references",
+  "intent": "references",
+  "seconds": 0.9,
+  "gold": [
+   1,
+   2,
+   5,
+   6,
+   8
+  ],
+  "got": [
+   1,
+   2,
+   5,
+   6,
+   8
+  ],
+  "precision": 1.0,
+  "recall": 1.0
+ },
+ {
+  "question": "Which papers in this collection cite Deep Contextualized Word Representations?",
+  "type": "cited_by",
+  "intent": "cited_by",
+  "seconds": 0.8,
+  "gold": [
+   6,
+   7,
+   8,
+   9,
+   10,
+   12,
+   13,
+   14,
+   15,
+   16,
+   19
+  ],
+  "got": [
+   6,
+   7,
+   8,
+   9,
+   10,
+   12,
+   13,
+   14,
+   15,
+   16,
+   19
+  ],
+  "precision": 1.0,
+  "recall": 1.0
+ }
+]

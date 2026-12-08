@@ -74,6 +74,9 @@ def chunk_search(query: str, k: int = 8, paper_ids: list[int] | None = None) -> 
     hits = sorted(fused.values(), key=lambda r: -r["rrf"])[:k]
     for hit in hits:
         hit["id"] = hit.pop("key")
+    db.note("search", query=query[:160], scoped_to=paper_ids, hits=[
+        {"paper_id": h["paper_id"], "score": round(h["score"], 3), "rrf": round(h["rrf"], 4), "in_vector": any(r["key"] == h["id"] for r in semantic), "in_text": any(r["key"] == h["id"] for r in lexical)}
+        for h in hits[:6]])
     return hits
 
 
@@ -145,3 +148,67 @@ def counts() -> dict:
 
 def clean(text: str) -> str:
     return re.sub(r"\s+", " ", text or "").strip()
+
+
+# ---------------------------------------------------------------- views of the knowledge graph for the interface
+
+TABLE_ROWS = [
+    ("Models and methods", ["ModelArchitecture", "ResearchMethod"], 4),
+    ("Datasets", ["Dataset"], 4),
+    ("Tasks", ["ResearchTask"], 3),
+    ("Metrics", ["EvaluationMetric"], 3),
+    ("Reported results", ["ExperimentalResult"], 4),
+    ("Limitations", ["ResearchLimitation"], 2),
+]
+
+
+def comparison_table(paper_ids: list[int]) -> dict:
+    """Side-by-side facts of the papers, straight from the knowledge graph (what the extraction found, most mentioned first)."""
+    columns, per_paper = [], []
+    for pid in paper_ids:
+        p = paper(pid)
+        if not p:
+            continue
+        columns.append({"paper_id": pid, "title": p["title"], "short": p["short"], "year": p["year"], "group": p["group"]})
+        per_paper.append(entities_of(pid, per_label=6))
+    rows = []
+    for label, kinds, limit in TABLE_ROWS:
+        cells = []
+        for grouped in per_paper:
+            merged = sorted([e for k in kinds for e in grouped.get(k, [])], key=lambda e: -e.get("mentions", 0))[:limit]
+            cells.append([(f"{e['name']} ({e['value']})" if e.get("value") and e["value"] not in e["name"] else e["name"]) for e in merged])
+        if any(cells):
+            rows.append({"label": label, "cells": cells})
+    return {"columns": columns, "rows": rows}
+
+
+ENTITY_COLORS = ["ModelArchitecture", "ResearchMethod", "Dataset", "ResearchTask", "EvaluationMetric", "ExperimentalResult", "ResearchLimitation"]
+
+
+def paper_subgraph(paper_id: int, per_label: int = 6) -> dict:
+    """The entities the graph holds for one paper and the relations between them, for the graph view."""
+    rows = db.run(
+        "MATCH (:Paper {id: $id})-[:HAS_CHUNK]->(c:Chunk)<-[:FROM_CHUNK]-(e) "
+        "WHERE any(l IN labels(e) WHERE l IN $labels) AND e.name IS NOT NULL "
+        "WITH e, [l IN labels(e) WHERE l IN $labels][0] AS label, count(DISTINCT c) AS mentions "
+        "RETURN elementId(e) AS id, label, e.name AS name, e.value AS value, mentions ORDER BY mentions DESC",
+        id=paper_id, labels=ENTITY_LABELS)
+    seen: dict[str, int] = {}
+    nodes = []
+    for row in rows:
+        if seen.get(row["label"], 0) >= per_label:
+            continue
+        seen[row["label"]] = seen.get(row["label"], 0) + 1
+        nodes.append({"id": row["id"], "type": row["label"], "name": row["name"][:80], "value": row.get("value"), "mentions": row["mentions"]})
+    ids = [n["id"] for n in nodes]
+    links = db.run(
+        "MATCH (a)-[r]->(b) WHERE elementId(a) IN $ids AND elementId(b) IN $ids AND NOT type(r) IN ['FROM_CHUNK', 'MENTIONS', 'NEXT_CHUNK'] "
+        "RETURN DISTINCT elementId(a) AS s, elementId(b) AS t, type(r) AS type", ids=ids) if ids else []
+    return {"paper": paper(paper_id), "nodes": nodes, "links": links}
+
+
+def entity_papers(entity_id: str) -> list[dict]:
+    """Papers whose text mentions one entity of the graph (entities with the same label and name are one node)."""
+    return db.run(
+        "MATCH (p:Paper)-[:MENTIONS]->(e) WHERE elementId(e) = $id RETURN p.id AS id, p.short AS short, p.title AS title, p.year AS year, p.group AS `group` ORDER BY p.year, p.id",
+        id=entity_id)

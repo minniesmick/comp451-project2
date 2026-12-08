@@ -23,6 +23,7 @@ def run(state: State) -> dict:
     plan = state["plan"]
     intent, ids = plan["intent"], plan["paper_ids"]
     items: list[dict] = []
+    table: dict = {}
     facts: list[dict] = []
     chunk_ids: list[str] = []
 
@@ -52,6 +53,16 @@ def run(state: State) -> dict:
     elif intent == "cited_by":
         for p in tools.cited_by(ids[0]):
             items.append({"kind": "paper", "paper_id": p["id"], "text": "", "title": p["title"], "year": p["year"], "venue": p["venue"]})
+    elif intent == "compare":
+        table = tools.comparison_table(ids[:4])
+        for column, grouped in zip(table["columns"], [tools.entities_of(c["paper_id"], per_label=5) for c in table["columns"]]):
+            if grouped:
+                items.append({"kind": "graph", "paper_id": column["paper_id"], "text": f"Knowledge graph facts for {column['short']}: " + "; ".join(
+                    f"{label}: " + ", ".join(e["name"] + (f" ({e['value']})" if e.get("value") else "") for e in rows) for label, rows in grouped.items())})
+        for pid in ids[:4]:
+            for hit in tools.chunk_search(state["question"], k=3, paper_ids=[pid]):
+                items.append({"kind": "passage", "paper_id": pid, "text": tools.clean(hit["text"])[:1000]})
+                chunk_ids.append(hit["id"])
     else:  # qa
         scope = ids or None
         for sub in plan["subtasks"]:
@@ -59,18 +70,24 @@ def run(state: State) -> dict:
             for hit in hits:
                 items.append({"kind": "passage", "paper_id": hit["paper_id"], "text": tools.clean(hit["text"])[:1100]})
                 chunk_ids.append(hit["id"])
+        if not scope:
+            # a question about "which paper" must see the best passage of the best-matching papers, not only the best passages overall
+            for ranked in tools.rank_papers(state["question"], limit=4):
+                for hit in tools.chunk_search(state["question"], k=1, paper_ids=[ranked["id"]]):
+                    items.append({"kind": "passage", "paper_id": ranked["id"], "text": tools.clean(hit["text"])[:1100]})
+                    chunk_ids.append(hit["id"])
         for pid in ids[:3]:
             entities = tools.entities_of(pid, per_label=5)
             if entities:
                 items.append({"kind": "graph", "paper_id": pid, "text": f"Knowledge graph entities of this paper: " + "; ".join(
                     f"{label}: " + ", ".join(e["name"] for e in rows) for label, rows in entities.items())})
 
-    if chunk_ids and intent in ("details", "qa", "explore"):
+    if chunk_ids and intent in ("details", "qa", "explore", "compare"):
         facts = tools.graph_facts(chunk_ids)
         if facts and intent != "explore":
             items.append({"kind": "graph", "paper_id": None, "text": "Graph relations: " + "; ".join(
                 f"{f['source']} -{f['relation']}-> {f['target']}" for f in facts[:14])})
-    evidence = _evidence(items) if intent in ("details", "qa") else [{**item, "id": f"E{i + 1}"} for i, item in enumerate(items)]
+    evidence = _evidence(items) if intent in ("details", "qa", "compare") else [{**item, "id": f"E{i + 1}"} for i, item in enumerate(items)]
     note = f"{len(evidence)} evidence item(s), {len(facts)} graph fact(s)"
-    return {"evidence": evidence, "graph_facts": facts,
+    return {"evidence": evidence, "graph_facts": facts, **({"table": table} if intent == "compare" else {}),
             "trace": [*(state.get("trace") or []), {"agent": "retriever", "note": note, "seconds": round(time.time() - started, 1)}]}

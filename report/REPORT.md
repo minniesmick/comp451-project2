@@ -57,7 +57,7 @@ Intents handled by the plan: `explore`, `details`, `references`, `cited_by`, `qa
 
 Python 3.11, `neo4j-graphrag` (KG construction), Neo4j 5 with APOC (Docker), LangGraph (orchestration), Ollama (LLM and embeddings), FastAPI (API with streaming of agent steps), Next.js with Motion and d3-force (interface). Paths are relative and commands are the same on Windows, macOS and Linux. The production build of the interface is committed, so running the project needs Docker, Ollama and Python only. Setup: `docker compose up -d`, `ollama pull` for the two models, `pip install -r requirements.txt`, `python -m paperagents load`, `python -m paperagents serve`.
 
-The interface shows the answer, the passage behind every citation, the four agents working in sequence (with time per agent), and a map of the 25 papers whose lines are the citations. The papers returned by an answer are lit on the map.
+The interface (Next.js, Motion) shows: the answer streamed token by token with citations that open their passage; for comparison questions a table of graph facts (models, datasets, tasks, metrics, results, limitations of each paper) above the text; a "knowledge graph" view that opens for any paper and shows the entities and relations the graph holds for it, with a jump to every other paper that mentions the same dataset or method; the four agents working in order, with the time of each; a map of the 25 papers whose lines are the citations, where the papers used by an answer light up; and an "under the hood" panel with the plan, the hybrid-search scores, the Cypher queries and the model calls of the answer. A stored copy of the six demo questions can be replayed without the GPU, and a projector mode enlarges the interface for a classroom.
 
 ## 5. Example interactions
 
@@ -78,7 +78,22 @@ The interface shows the answer, the passage behind every citation, the four agen
 **User:** How do BERT and LUKE differ in how they represent entities?
 **System:** BERT represents entities through contextualized word representations and does not model entities explicitly; LUKE treats entities as independent tokens and computes their representations with entity-aware self-attention … [E8][E2] (8/8 sentences verified)
 
-## 6. Limitations and next steps
+## 6. Evaluation
+
+20 questions with known answers (`eval/questions.json`, run with `python -m paperagents evaluate`, full table in `eval/RESULTS.md`). 17 questions ask for a paper or compare two papers (the correct papers were chosen by reading the collection); 3 ask for citations, where the correct set is computed from the citation graph.
+
+| Measure | Result |
+|---|---|
+| Correct paper retrieved as evidence | 79% |
+| At least one correct paper cited in the answer | 14 of 17 questions |
+| Answer sentences that carry a citation | 90% |
+| Sentences the verifier finds supported by the cited evidence | 100% |
+| Citation questions (cited by, references): precision / recall against the graph | 100% / 100% |
+| Time per answer, median / slowest | 6.8 s / 15.6 s (RTX 3060 Ti, 8B model) |
+
+Failures are retrieval misses, not invented claims: in all four failed questions the right paper was not among the passages the retriever found (for example "which paper pretrains a language model on scientific text", where SciBERT is described with generic words), and the answer then cited other papers. Adding the best passage of the four best-matching papers to every open question raised retrieved evidence from 76% to 79%. Citation questions are exact because they are answered by Cypher over the `CITES` edges, not by the model. The verifier reads its own system's output, so 100% means consistent with the evidence, not true in general.
+
+## 7. Limitations and next steps
 
 - Entity extraction by an 8B model misses some chunks (48 of 439 chunks returned an unusable format and gave no entities; the passage and its embedding stay in the graph). A larger model would give a denser graph.
 - A question that mixes two tasks, such as "which papers cite BERT and what do they say about its limits", is answered for its main intent only.

@@ -1,0 +1,22 @@
+[
+  {"q": "Which paper introduced the CoNLL-2003 shared task for language-independent named entity recognition?", "type": "lookup", "gold": [1]},
+  {"q": "Which paper proposes entity-aware self-attention for contextualized entity representations?", "type": "lookup", "gold": [9]},
+  {"q": "Which paper reformulates named entity recognition as a machine reading comprehension problem?", "type": "lookup", "gold": [15]},
+  {"q": "Which paper treats named entity recognition as dependency parsing?", "type": "lookup", "gold": [13]},
+  {"q": "Which papers use large language models for named entity recognition?", "type": "lookup", "gold": [10, 18]},
+  {"q": "Which paper introduces contextual string embeddings for sequence labeling?", "type": "lookup", "gold": [6]},
+  {"q": "Which paper proposes pooled contextualized embeddings?", "type": "lookup", "gold": [7]},
+  {"q": "Which papers build a layered model for nested named entity recognition?", "type": "lookup", "gold": [11, 14]},
+  {"q": "Which paper uses a two-stage locate and label approach for nested entities?", "type": "lookup", "gold": [16]},
+  {"q": "Which paper uses span-level graphs for nested named entity recognition?", "type": "lookup", "gold": [17]},
+  {"q": "Which paper pretrains a language model on scientific text?", "type": "lookup", "gold": [19]},
+  {"q": "Which paper pretrains language models with document links?", "type": "lookup", "gold": [22]},
+  {"q": "Which paper evaluates BERT, RoBERTa and XLNet on fine-grained entity recognition?", "type": "lookup", "gold": [25]},
+  {"q": "Which papers combine bidirectional LSTM, CNN and CRF for sequence labeling?", "type": "lookup", "gold": [3, 4]},
+  {"q": "Which paper studies intent detection and entity extraction for biomedical literature?", "type": "lookup", "gold": [23]},
+  {"q": "How do Pyramid and Locate and Label differ in handling nested entities?", "type": "compare", "gold": [14, 16]},
+  {"q": "How do BERT and LUKE differ in how they represent entities?", "type": "compare", "gold": [8, 9]},
+  {"q": "Which papers in this collection cite the BERT paper?", "type": "cited_by", "graph": {"cited_by": 8}},
+  {"q": "Which papers of this collection does the LUKE paper cite?", "type": "references", "graph": {"references": 9}},
+  {"q": "Which papers in this collection cite Deep Contextualized Word Representations?", "type": "cited_by", "graph": {"cited_by": 5}}
+]

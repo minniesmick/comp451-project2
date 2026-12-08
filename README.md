@@ -31,6 +31,13 @@ python -m paperagents serve                    # open http://localhost:8000
 Build the graph yourself instead of loading it: `python -m paperagents build` (about 1.5 hours with an 8B model on one GPU; it can be
 stopped and started again, finished papers are skipped). `python -m paperagents export` writes the graph for others to load.
 
+Evaluation and demo helpers:
+
+```
+python -m paperagents evaluate       # 20 questions with known answers, writes eval/RESULTS.md (about 4 minutes)
+python -m paperagents demo-record    # answer the six demo questions for real and store them in export/demo.jsonl
+```
+
 Ask without the interface: `python -m paperagents ask "Which papers use LUKE-style entity embeddings?"`
 
 ### Settings
@@ -77,12 +84,20 @@ User:   Which papers in this collection cite that paper?
 System: the papers with a CITES edge to it
 ```
 
-## Interface
+## Interface: Paper Ops
 
-Next.js with Motion (`web/`). The production build is committed in `web/out` and served by the Python server, so **Node is not needed to run the project**.
+Next.js with Motion (`web/`).
 
-For development: `pnpm install` in `web/`, start `python -m paperagents serve`, then `pnpm dev` (port 3000, `/api` is proxied to port 8000).
-`pnpm build` rewrites `web/out`. Animated icons come from the team's icon set (`web/src/icons`).
+- **Server hall:** every paper is a server in a data hall (three rooms: general, nested, biomedical NER). Servers that answered a question light up and data packets run along their citation cables.
+- **Knowledge graph view:** click a server to see what the graph holds for that paper (models, methods, datasets, tasks, metrics, results, limitations) and the relations between them. Click an entity, for example the dataset CoNLL-2003, to see every other paper that mentions it and jump there.
+- **Analysts:** four animal emblems in jewel tones, each with a role chip: Owl (planner), Falcon (retriever), Fox (answerer) and Lynx (verifier). They wake up when the page opens and show which agent is working while the question moves along the agent line.
+- **Answers:** streamed token by token from the model; comparison questions come with a table of graph facts first; every citation opens its passage in the evidence panel; "under the hood" lists the plan, the time of every agent, the hybrid searches with their scores, the Cypher queries and the model calls.
+- **Demo mode:** `▶ run demo` plays the six demo questions from `export/demo.jsonl` at the recorded speed (no GPU needed). If a live answer fails during a demo question, the stored answer is played instead.
+- **Projector mode:** key `P` or the button in the top bar: full screen, larger type, higher contrast. `Esc` leaves.
+
+The production build is committed in `web/out` and served by the Python server, so **Node is not needed to run the project**.
+For development: `pnpm install` in `web/`, start `python -m paperagents serve`, then `pnpm dev` (port 3000, `/api` is proxied to port 8000). `pnpm build` rewrites `web/out`.
+Animated icons come from the team's icon set (`web/src/icons`); the animal emblems are drawn in SVG (`web/src/components/Mascot.tsx`).
 
 ## Repository
 
@@ -91,6 +106,8 @@ paperagents/          Python package: config, papers, citations, kg (build, expo
 paperagents/agents/   planner, retriever, answerer, verifier, workflow (LangGraph), tools, state
 web/                  Next.js interface (source) and web/out (static build)
 export/graph.jsonl    ready-made knowledge graph with embeddings
+export/demo.jsonl     stored answers of the demo questions
+eval/                 20 evaluation questions and the latest results
 papers.json           the 25 papers, with links
 docker-compose.yml    Neo4j 5 with APOC
 ```

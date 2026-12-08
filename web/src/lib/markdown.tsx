@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /** Tiny, safe markdown: **bold**, *italic*, lists, and [E3] evidence tags. React escapes everything, so no HTML is injected. */
-function inline(text: string, onCite: (id: string) => void, activeCite: string | null, key: string): ReactNode[] {
+function inline(text: string, onCite: (id: string) => void, activeCite: string | null, key: string, chipColor: (id: string) => string): ReactNode[] {
   const out: ReactNode[] = [];
   const pattern = /\*\*(.+?)\*\*|(^|[\s(])\*(?!\*)(.+?)(?<!\*)\*(?![*\w])|\[(E\d+)\]/g;
   let last = 0;
@@ -14,8 +14,9 @@ function inline(text: string, onCite: (id: string) => void, activeCite: string |
     else if (match[4]) {
       const id = match[4];
       out.push(
-        <button key={`${key}-${n++}`} type="button" onClick={() => onCite(id)}
-          className={`mono mx-0.5 inline-block rounded border px-1.5 align-baseline text-[11px] leading-[1.5] transition-colors duration-150 ${activeCite === id ? "border-signal bg-signal-dim/40 text-ink" : "border-rule bg-deck-2 text-signal hover:border-signal"}`}>
+        <button key={`${key}-${n++}`} type="button" onClick={() => onCite(id)} aria-pressed={activeCite === id}
+          style={{ background: `color-mix(in oklch, ${chipColor(id)} ${activeCite === id ? 90 : 18}%, transparent)`, borderColor: chipColor(id), color: activeCite === id ? "var(--color-hall)" : "var(--color-ink)" }}
+          className="mono mx-0.5 inline-block rounded border px-1.5 align-baseline text-[10.5px] font-medium leading-[1.5] transition-[background-color] duration-150">
           {id}
         </button>,
       );
@@ -26,7 +27,7 @@ function inline(text: string, onCite: (id: string) => void, activeCite: string |
   return out;
 }
 
-export function Markdown({ text, onCite, activeCite }: { text: string; onCite: (id: string) => void; activeCite: string | null }) {
+export function Markdown({ text, onCite, activeCite, chipColor }: { text: string; onCite: (id: string) => void; activeCite: string | null; chipColor: (id: string) => string }) {
   const blocks: ReactNode[] = [];
   let list: { kind: "ol" | "ul"; items: ReactNode[] } | null = null;
   const flush = () => {
@@ -42,12 +43,12 @@ export function Markdown({ text, onCite, activeCite }: { text: string; onCite: (
     if (bullet || numbered) {
       const kind = numbered ? "ol" : "ul";
       if (!list || list.kind !== kind) { flush(); list = { kind, items: [] }; }
-      list.items.push(<li key={i}>{inline((bullet || numbered)![1], onCite, activeCite, `i${i}`)}</li>);
+      list.items.push(<li key={i}>{inline((bullet || numbered)![1], onCite, activeCite, `i${i}`, chipColor)}</li>);
     } else if (!line.trim()) {
       flush();
     } else {
       flush();
-      blocks.push(<p key={i}>{inline(line, onCite, activeCite, `p${i}`)}</p>);
+      blocks.push(<p key={i}>{inline(line, onCite, activeCite, `p${i}`, chipColor)}</p>);
     }
   });
   flush();

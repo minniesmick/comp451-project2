@@ -4,6 +4,8 @@ from __future__ import annotations
 import re
 import time
 
+from langgraph.config import get_stream_writer
+
 from .. import llm
 from . import tools
 from .state import State
@@ -89,8 +91,17 @@ def run(state: State) -> dict:
         feedback = ""
         if state.get("verification", {}).get("unsupported"):
             feedback = "\n\nA reviewer found these sentences NOT supported by the evidence; fix or drop them:\n" + "\n".join(f"- {s}" for s in state["verification"]["unsupported"])
-        user = f"Question: {state['question']}\n\nEvidence:\n{_evidence_text(evidence)}{feedback}"
-        answer = llm.chat(WRITE_SYSTEM, user, temperature=0.2)
+        question = state["question"]
+        if intent == "compare":
+            question += " (Compare them aspect by aspect: models and methods, datasets, reported results, limitations. Start with the main difference. A table of graph facts is shown next to your answer.)"
+        user = f"Question: {question}\n\nEvidence:\n{_evidence_text(evidence)}{feedback}"
+        writer = get_stream_writer()
+        writer({"reset": True})                     # a new round starts: the interface clears the text it showed so far
+        pieces: list[str] = []
+        for piece in llm.chat_stream(WRITE_SYSTEM, user, temperature=0.2):
+            pieces.append(piece)
+            writer({"token": piece})
+        answer = re.sub(r"<think>.*?</think>", "", "".join(pieces), flags=re.S).strip()
         if intent == "details" and plan["paper_ids"]:
             memory["focus"] = plan["paper_ids"][0]
     citations = _citations(answer, evidence)
