@@ -1,0 +1,76 @@
+"""Agent 2: text and knowledge-graph retrieval. Combines passage search with graph facts into one evidence list."""
+from __future__ import annotations
+
+import time
+
+from . import tools
+from .state import State
+
+
+def _evidence(items: list[dict]) -> list[dict]:
+    seen, out = set(), []
+    for item in items:
+        key = (item.get("paper_id"), item["text"][:80])
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append({**item, "id": f"E{len(out) + 1}"})
+    return out
+
+
+def run(state: State) -> dict:
+    started = time.time()
+    plan = state["plan"]
+    intent, ids = plan["intent"], plan["paper_ids"]
+    items: list[dict] = []
+    facts: list[dict] = []
+    chunk_ids: list[str] = []
+
+    if intent == "explore":
+        ranked = tools.rank_papers(plan["topic"], limit=8)
+        for p in ranked:
+            best = tools.chunk_search(plan["topic"], k=1, paper_ids=[p["id"]])
+            snippet = tools.clean(best[0]["text"])[:600] if best else ""
+            items.append({"kind": "paper", "paper_id": p["id"], "text": snippet, "title": p["title"], "year": p["year"], "venue": p["venue"], "score": p["score"]})
+            chunk_ids += [b["id"] for b in best]
+    elif intent == "details":
+        pid = ids[0]
+        head = tools.opening_chunks(pid, 2)
+        results = tools.chunk_search("experimental results F1 score compared with baselines", k=3, paper_ids=[pid])
+        for c in head + results:
+            items.append({"kind": "passage", "paper_id": pid, "text": tools.clean(c["text"])[:1400]})
+            chunk_ids.append(c["id"])
+        entities = tools.entities_of(pid)
+        if entities:
+            items.append({"kind": "graph", "paper_id": pid, "text": "Entities the knowledge graph links to this paper: " + "; ".join(
+                f"{label}: " + ", ".join(e["name"] for e in rows) for label, rows in entities.items())})
+        items.append({"kind": "graph", "paper_id": pid, "text": f"Citation links: cites {len(tools.cites_in_collection(pid))} papers of the collection and {len(tools.references_of(pid))} reference entries in total; cited by {len(tools.cited_by(pid))} papers of the collection."})
+    elif intent == "references":
+        refs = tools.references_of(ids[0])
+        for r in refs:
+            items.append({"kind": "reference", "paper_id": ids[0], "text": r["title"] or r["raw"][:160], "year": r["year"], "in_collection": r["in_collection"]})
+    elif intent == "cited_by":
+        for p in tools.cited_by(ids[0]):
+            items.append({"kind": "paper", "paper_id": p["id"], "text": "", "title": p["title"], "year": p["year"], "venue": p["venue"]})
+    else:  # qa
+        scope = ids or None
+        for sub in plan["subtasks"]:
+            hits = tools.chunk_search(sub, k=5, paper_ids=scope)
+            for hit in hits:
+                items.append({"kind": "passage", "paper_id": hit["paper_id"], "text": tools.clean(hit["text"])[:1100]})
+                chunk_ids.append(hit["id"])
+        for pid in ids[:3]:
+            entities = tools.entities_of(pid, per_label=5)
+            if entities:
+                items.append({"kind": "graph", "paper_id": pid, "text": f"Knowledge graph entities of this paper: " + "; ".join(
+                    f"{label}: " + ", ".join(e["name"] for e in rows) for label, rows in entities.items())})
+
+    if chunk_ids and intent in ("details", "qa", "explore"):
+        facts = tools.graph_facts(chunk_ids)
+        if facts and intent != "explore":
+            items.append({"kind": "graph", "paper_id": None, "text": "Graph relations: " + "; ".join(
+                f"{f['source']} -{f['relation']}-> {f['target']}" for f in facts[:14])})
+    evidence = _evidence(items) if intent in ("details", "qa") else [{**item, "id": f"E{i + 1}"} for i, item in enumerate(items)]
+    note = f"{len(evidence)} evidence item(s), {len(facts)} graph fact(s)"
+    return {"evidence": evidence, "graph_facts": facts,
+            "trace": [*(state.get("trace") or []), {"agent": "retriever", "note": note, "seconds": round(time.time() - started, 1)}]}
