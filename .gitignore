@@ -5,3 +5,6 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 *.zip
+web/node_modules/
+web/dist/
+.playwright-mcp/

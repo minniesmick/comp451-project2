@@ -1,11 +1,37 @@
-# Design: Paper Ops
+# Design: Cited Constellations
 
-Obsidian and champagne. Ground `oklch(10.5% .016 272)` (blue-black) lit by a cool violet glow top left and a warm bronze glow bottom right; panels are 14px, filled with a slow vertical gradient and edged by a hairline that turns champagne at two corners, with a 1px inner highlight on top. Text is warm ivory (`oklch(95% .01 85)`), not white. Geist for text, Geist Mono for data, status lines and labels (uppercase, tracked).
+## Direction
 
-**Colour as language.** One accent carries every interaction and every lit server: champagne gold `oklch(84% .095 86)` (focus ring, caret, send button, user bubble edge, answered-server LEDs, packets). Everything else is a jewel-and-metal vocabulary. Analysts: Pip amethyst (hue 305), Scout aqua (205), Quill champagne (86, the answer is the valuable output), Stamp ruby (12). Rooms: platinum (250), copper (48), sage (150). The graph's seven entity types reuse the same seven materials (model amethyst, method platinum, dataset sage, task gold, metric ruby, result ivory, limitation copper). Emerald (`oklch(80% .14 162)`) means verified and nothing else; copper-orange is a retry. Every text and mark colour measures at least 6:1 on the panel ground; dark text on gold measures 12.5:1.
+The user-selected direction is **Cited Constellations**: a luxury, dark research workspace that makes the collection's real citation relationships spatially explorable without letting the graph outrank the research question and its evidence.
 
-**Emblems.** Four animals drawn in `Mascot.tsx` from flat facets in four tones of one hue, built for the dark ground: deep rich fills with a thin pale rim on every edge, so the silhouette holds against obsidian. Owl (planner, amethyst, ear tufts and facial discs), Falcon (retriever, aqua, a hooded brow, a hooked gold beak and tear marks), Fox (answerer, champagne, pointed ears and cheek facets), Lynx (verifier, ruby, ear tufts and a jagged ruff). Eyes glow champagne in all four, a slit pupil for the cats and a round one for owl and falcon. A dark chip in the corner with a gold line icon carries the job: flow, magnifier, text lines, shield. States: standby (slow breathing, rare blink and ear or crest twitch), working (eyes scan, ears twitch, chip pulses, a faint gold glow), done (eyes narrow, green check tag), asleep (eyes closed, dimmed).
+The implementation follows the direction contract in [`.impeccable/surfaces/web-src-app-tsx.md`](./.impeccable/surfaces/web-src-app-tsx.md). The Python API and local Neo4j/Ollama workflow remain the sources of truth; paper records and citation edges are not fabricated.
 
-**Components.** Server hall: rack units in dashed rooms with data packets on citation cables. Analysts: four console modules, each a portrait with a scan line while working, a `>` status line and three progress bars; a packet travels the data line under them. Evidence: a 25-cell coverage strip, then source records with a room-coloured ID tag. Console: bordered answer blocks typed out at human speed, square citation tags, text-only follow-up buttons.
+## Visual system
 
-**Motion.** Exponential ease-out; springs only for the packet. Every loop is a state. Reduced motion shortens everything.
+- Deep chart navy grounds the workspace; warm paper ivory carries editorial headings and reading content.
+- Restrained brass and coral accents distinguish actions and research groups; slate lines and coordinate rules provide structure.
+- Editorial serif display type contrasts with precise sans-serif reading text and compact monospaced metadata.
+- A compact navigation rail frames the ask-first workspace. On wide screens, the question and answer occupy the primary column while the contained citation constellation sits alongside them.
+- On narrow screens, navigation and workspace content stack into a single readable column.
+
+## Interaction
+
+1. Ask a question or replay one of the recorded demo questions.
+2. Read the answer and follow its evidence citations.
+3. Select a graph node or paper-list item to inspect the paper and its real in-collection citation neighborhood.
+4. Browse and filter the 25-paper collection in the library.
+
+The graph has a readable paper-list alternative for keyboard and non-3D access. Service state and loading, empty, offline, and error states remain part of the interface.
+
+## Review captures
+
+The review captures are saved under [`screenshots/`](./screenshots/). Each filename records the view and viewport; the evidence capture also records the selected-paper state.
+
+| File | Viewport | State |
+| --- | --- | --- |
+| [`review-workspace-desktop-1280.png`](./screenshots/review-workspace-desktop-1280.png) | 1280 × 800 | Workspace, empty question |
+| [`review-workspace-tablet-768.png`](./screenshots/review-workspace-tablet-768.png) | 768 × 1024 | Workspace, responsive stack |
+| [`review-workspace-mobile-375.png`](./screenshots/review-workspace-mobile-375.png) | 375 × 812 | Workspace, mobile |
+| [`review-workspace-evidence-desktop-1280.png`](./screenshots/review-workspace-evidence-desktop-1280.png) | 1280 × 800 | Answer, evidence, and selected paper |
+| [`review-library-desktop-1280.png`](./screenshots/review-library-desktop-1280.png) | 1280 wide | Full paper library |
+| [`review-library-mobile-375.png`](./screenshots/review-library-mobile-375.png) | 375 wide | Full paper library, mobile |

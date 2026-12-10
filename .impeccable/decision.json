@@ -1,0 +1,157 @@
+{
+  "title": "Yeni arayuzun gorsel yonunu sec",
+  "question": "Her secenek lux, koyu ve etkileşimli bir arastirma uygulamasi olarak dusunuldu. Sana en yakin yonu sec, kategori standardini sec ya da yeni bir el iste.",
+  "options": [
+    {
+      "id": "assigned-proofmarks",
+      "kind": "assigned",
+      "label": "Proofmarks, Live Evidence",
+      "kicker": "THE ROLL",
+      "lineage": "Scholarly peer review and editorial proof marks",
+      "thesis": "Every answer claim earns a live proofmark that opens its real source.",
+      "palette": ["#11100f", "#d9c9ad", "#bd744f", "#91ad8e", "#d16d5d"],
+      "materials": ["ink-dark workspace", "copper proof marks", "warm citation glints"],
+      "viewport": "A standard research shell: left navigation, a central question and answer, and a right evidence-and-agent rail. Claim marks write on as Planner, Retriever, Answerer, and Verifier work; selecting one opens its cited passage.",
+      "risk": "Editorial marks must clarify evidence, never turn the app into a fake paper page.",
+      "raised": [
+        {
+          "from": "pop-culture-shelf-character-goods-catalog",
+          "raise": "Four agents keep distinct role labels and meaningful live states, without mascot imagery."
+        },
+        {
+          "from": "emigre-bitmap-specimen",
+          "raise": "A deliberate display-to-microtype contrast keeps hierarchy crisp at every size, without pixelated text."
+        }
+      ],
+      "html": ".impeccable/mocks/decision/assigned-proofmarks.html"
+    },
+    {
+      "id": "model-pick-concordance",
+      "kind": "pick",
+      "label": "Corpus Concordance",
+      "kicker": "IMPECCABLE'S PICK",
+      "lineage": "Linguistic corpora and aligned NER annotation",
+      "thesis": "Align each answer, named entity, and source passage as one readable field.",
+      "palette": ["#0b1215", "#d7e0d8", "#68b9a8", "#d4a967"],
+      "materials": ["corpus bands", "entity-color accents", "precise annotation rules"],
+      "viewport": "The familiar research shell leads with the question. A cited answer sits beside aligned source passages; named entities and citations share a calm, spectral color grammar.",
+      "risk": "Too much annotation density could make a research workspace feel like raw corpus tooling.",
+      "html": ".impeccable/mocks/decision/model-pick-concordance.html"
+    },
+    {
+      "id": "challenger-orienteering-route",
+      "kind": "challenger",
+      "catalogId": "notation-diagram-systems-orienteering-map",
+      "label": "Citation Route",
+      "verdict": "wins",
+      "lineage": "Orienteering map notation",
+      "thesis": "A stable paper network holds still while the answer's evidence route lights up.",
+      "palette": ["#0c1718", "#d8dfd1", "#9d83df", "#748d6a", "#c79a69"],
+      "materials": ["contour-line rhythm", "course-violet route", "layered terrain tones"],
+      "viewport": "Keep standard app navigation and a clear ask-first workspace. The graph sits in its own panel: papers remain context, while the active citation path traces from the question to the supporting papers.",
+      "case": "Wins both axes: researchers already follow citation relationships, and the active route makes evidence provenance immediately legible.",
+      "risk": "The network must remain a paper graph, not pretend the research has geographic coordinates.",
+      "hero": "https://impeccable.style/worlds/cards/notation-diagram-systems-orienteering-map-hero.webp",
+      "html": ".impeccable/mocks/decision/challenger-orienteering-route.html"
+    },
+    {
+      "id": "challenger-acetate-evidence",
+      "kind": "challenger",
+      "catalogId": "rw-manual-acetate-tab-board",
+      "label": "Layered Evidence",
+      "verdict": "competitive",
+      "lineage": "Tabbed reference manuals and clear acetate overlays",
+      "thesis": "Evidence arrives in distinct, readable layers, with the active source always in front.",
+      "palette": ["#111418", "#e7e0d0", "#d2a24c", "#77979a", "#b96d58"],
+      "materials": ["separated evidence planes", "section-color tabs", "short hinge transitions"],
+      "viewport": "A standard app shell keeps the question and answer central. A source panel layers the cited passage, paper details, and graph context with a clear selected state and accessible contrast.",
+      "case": "Competitive: the layered evidence improves product clarity, while the manual's physical lineage is less native to NER researchers.",
+      "risk": "Transparency can reduce contrast; evidence surfaces stay opaque enough to read.",
+      "hero": "https://impeccable.style/worlds/cards/rw-manual-acetate-tab-board-hero.webp",
+      "html": ".impeccable/mocks/decision/challenger-acetate-evidence.html"
+    },
+    {
+      "id": "challenger-transit-citations",
+      "kind": "challenger",
+      "catalogId": "wayfinding-cartography-signage-midnight-transit-diagram",
+      "label": "Citation Interchange",
+      "verdict": "competitive",
+      "lineage": "Midnight transit diagrams and interchange signage",
+      "thesis": "Related papers become a legible network of routes, transfers, and research neighborhoods.",
+      "palette": ["#081625", "#e9e5d9", "#df685e", "#78a8d1", "#d6b65f"],
+      "materials": ["midnight enamel ground", "disciplined route colors", "porcelain node marks"],
+      "viewport": "The standard shell stays unmistakable. A network panel groups the 25 papers by their real research areas and makes citation crossings selectable; the active answer route is highlighted without shrinking the network to an unreadable miniature.",
+      "case": "Competitive: interchanges clarify citation hops, but the transit lineage is less directly part of the researcher's world.",
+      "risk": "Route colors must remain semantic and distinct for color-vision accessibility.",
+      "hero": "https://impeccable.style/worlds/cards/wayfinding-cartography-signage-midnight-transit-diagram-hero.webp",
+      "html": ".impeccable/mocks/decision/challenger-transit-citations.html"
+    },
+    {
+      "id": "challenger-signal-stream",
+      "kind": "challenger",
+      "catalogId": "ikeda-datamatics",
+      "label": "Measured Signal",
+      "verdict": "competitive",
+      "lineage": "Ryoji Ikeda's data-sublime fields",
+      "thesis": "Live agent work reads as a precise signal, with every transition tied to a real event.",
+      "palette": ["#050505", "#f0efe8", "#9b9b93", "#bd8f55"],
+      "materials": ["crisp signal bars", "tabular numerals", "measured scan lines"],
+      "viewport": "A standard question-and-answer workspace stays readable. A compact signal field visualizes actual agent steps and streamed tokens, with a reduced-motion still state and clear labels beside every effect.",
+      "case": "Competitive: live progress becomes tangible, but the data-art lineage is less familiar to NER researchers than scholarly annotation.",
+      "risk": "Monochrome density can feel clinical; state colors remain meaningful and body text stays calm.",
+      "hero": "https://impeccable.style/worlds/cards/ikeda-datamatics-hero.webp",
+      "html": ".impeccable/mocks/decision/challenger-signal-stream.html"
+    },
+    {
+      "id": "challenger-character-catalog",
+      "kind": "challenger",
+      "catalogId": "pop-culture-shelf-character-goods-catalog",
+      "label": "Agent Characters",
+      "verdict": "declined",
+      "lineage": "Character-goods catalogs",
+      "thesis": "Four agent roles become a memorable cast with distinct active identities.",
+      "palette": ["#f1e8dc", "#d9b8cb", "#91b8a4", "#e7c84e"],
+      "materials": ["rounded portrait cells", "role ribbons", "soft pastel grounds"],
+      "viewport": "A ranked agent roster gives Planner, Retriever, Answerer, and Verifier a portrait, name, and activity state.",
+      "case": "Declined: a character-goods world weakens scholarly identification and adds little evidence clarity.",
+      "kept": "Keep distinct agent role labels and live status, without mascots.",
+      "risk": "The character treatment would make a research tool feel less credible.",
+      "hero": "https://impeccable.style/worlds/cards/pop-culture-shelf-character-goods-catalog-hero.webp"
+    },
+    {
+      "id": "challenger-bitmap-specimen",
+      "kind": "challenger",
+      "catalogId": "emigre-bitmap-specimen",
+      "label": "Bitmap Specimen",
+      "verdict": "declined",
+      "lineage": "Emigre bitmap type specimens",
+      "thesis": "Display text and dense research labels share an unapologetically pixel-built type voice.",
+      "palette": ["#050505", "#f2f1e9", "#c44c39"],
+      "materials": ["coarse bitmap type", "hard halftone", "dot-matrix texture"],
+      "viewport": "A monumental question heading gives way to tightly set answer text, source labels, and evidence references.",
+      "case": "Declined: bitmap lettering is less relevant to scholarly research and risks weakening reading clarity.",
+      "kept": "Keep a strong display-to-body scale contrast, with crisp, readable text at every size.",
+      "risk": "Pixel forms would make long paper titles and citations harder to scan.",
+      "hero": "https://impeccable.style/worlds/cards/emigre-bitmap-specimen-hero.webp"
+    }
+  ],
+  "reroll": {
+    "registers": ["safer", "bolder"]
+  },
+  "canon": true,
+  "canonCard": {
+    "kind": "canon",
+    "label": "The category standard",
+    "thesis": "The familiar AI research workspace, executed with exacting craft.",
+    "palette": ["#111318", "#ece9e1", "#6687d8"],
+    "materials": ["quiet dark panels", "clear type hierarchy"],
+    "viewport": "A standard research shell leads with a clear question, readable answer, and visible citations.",
+    "risk": "The category grammar is familiar by design.",
+    "html": ".impeccable/mocks/decision/canon.html",
+    "html": ".impeccable/mocks/decision/canon.html"
+  },
+  "steer": true,
+  "buildPath": {
+    "value": "code"
+  }
+}

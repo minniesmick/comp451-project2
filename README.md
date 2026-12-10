@@ -84,27 +84,33 @@ User:   Which papers in this collection cite that paper?
 System: the papers with a CITES edge to it
 ```
 
-## Interface: Paper Ops
+## Interface: Cited Constellations
 
-Next.js with Motion (`web/`).
+The active client is a Vite, React, TypeScript, and Three.js application (`web/`) in the user-selected Cited Constellations direction.
 
-- **Server hall:** every paper is a server in a data hall (three rooms: general, nested, biomedical NER). Servers that answered a question light up and data packets run along their citation cables.
-- **Knowledge graph view:** click a server to see what the graph holds for that paper (models, methods, datasets, tasks, metrics, results, limitations) and the relations between them. Click an entity, for example the dataset CoNLL-2003, to see every other paper that mentions it and jump there.
-- **Analysts:** four animal emblems in jewel tones, each with a role chip: Owl (planner), Falcon (retriever), Fox (answerer) and Lynx (verifier). They wake up when the page opens and show which agent is working while the question moves along the agent line.
-- **Answers:** streamed token by token from the model; comparison questions come with a table of graph facts first; every citation opens its passage in the evidence panel; "under the hood" lists the plan, the time of every agent, the hybrid searches with their scores, the Cypher queries and the model calls.
-- **Demo mode:** `▶ run demo` plays the six demo questions from `export/demo.jsonl` at the recorded speed (no GPU needed). If a live answer fails during a demo question, the stored answer is played instead.
-- **Projector mode:** key `P` or the button in the top bar: full screen, larger type, higher contrast. `Esc` leaves.
+- **Ask-first workspace:** ask questions across the 25-paper collection or replay one of the six recorded demo questions.
+- **Evidence-led answers:** stream the existing Planner → Retriever → Answerer → Verifier workflow, open cited passages, and inspect the research trace.
+- **Citation constellation:** explore real in-collection citation links, organized by research group and year. Selecting a paper opens its collection details; a readable paper list provides an alternative to the 3D graph.
+- **Paper library:** search and filter the collection by paper metadata and research group.
+- **Local operation:** Neo4j and Ollama status remain visible; loading, empty, offline, and error states are explicit.
 
-The production build is committed in `web/out` and served by the Python server, so **Node is not needed to run the project**.
-For development: `pnpm install` in `web/`, start `python -m paperagents serve`, then `pnpm dev` (port 3000, `/api` is proxied to port 8000). `pnpm build` rewrites `web/out`.
-Animated icons come from the team's icon set (`web/src/icons`); the animal emblems are drawn in SVG (`web/src/components/Mascot.tsx`).
+The production frontend build is committed in `web/out` and served by FastAPI, so **Node is not needed to run the project**. To rebuild it, use Node.js 20+:
+
+```powershell
+Set-Location web
+npm ci
+npm run build
+Set-Location ..
+```
+
+For frontend development, start `python -m paperagents serve` in one terminal and run `npm run dev` in `web/` in another. Vite uses port 5173 and proxies `/api` to the Python service on port 8000.
 
 ## Repository
 
 ```
 paperagents/          Python package: config, papers, citations, kg (build, export, load), llm, db, doctor, server
 paperagents/agents/   planner, retriever, answerer, verifier, workflow (LangGraph), tools, state
-web/                  Next.js interface (source) and web/out (static build)
+web/                  Vite/React interface (source) and web/out (static build)
 export/graph.jsonl    ready-made knowledge graph with embeddings
 export/demo.jsonl     stored answers of the demo questions
 eval/                 20 evaluation questions and the latest results
