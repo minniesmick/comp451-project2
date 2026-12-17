@@ -109,6 +109,9 @@ def run(state: State) -> dict:
         if state.get("verification", {}).get("unsupported"):
             feedback = "\n\nA reviewer found these sentences NOT supported by the evidence; fix or drop them:\n" + "\n".join(f"- {s}" for s in state["verification"]["unsupported"])
         question = state["question"]
+        if intent == "graph_query":
+            question += (" (Evidence items marked 'Knowledge graph query result' are rows of a database query over the whole collection: "
+                         "base counts and rankings on them, and say that they count papers whose text mentions the item.)")
         if intent == "compare":
             question += (" (Answer exactly what is asked, starting with the main difference, and say for EACH paper what its own passages say on that point. "
                          "Use the knowledge-graph facts only where they bear on the question, and quote scores only when the question is about results. "

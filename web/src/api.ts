@@ -148,6 +148,15 @@ function parseTraceCall(value: unknown): TraceCall {
   return value as TraceCall;
 }
 
+function parseGraphQuery(value: unknown): Extract<AskEvent, { event: "answer" }>["graph_query"] {
+  if (!isRecord(value) || typeof value.cypher !== "string") return undefined;
+  return {
+    cypher: value.cypher,
+    rows: Array.isArray(value.rows) ? value.rows.filter(isRecord) : [],
+    error: typeof value.error === "string" && value.error ? value.error : undefined,
+  };
+}
+
 function parseUnderTheHood(value: unknown): Extract<AskEvent, { event: "answer" }>["under_the_hood"] {
   if (value === undefined || value === null) return undefined;
   if (!isRecord(value) || !Array.isArray(value.steps) || !Array.isArray(value.calls)) {
@@ -201,6 +210,7 @@ function parseEvent(line: string): AskEvent {
         memory: value.memory,
         plan: parsePlan(value.plan),
         verification: parseVerification(value.verification),
+        graph_query: parseGraphQuery(value.graph_query),
         under_the_hood: parseUnderTheHood(value.under_the_hood),
       };
     }

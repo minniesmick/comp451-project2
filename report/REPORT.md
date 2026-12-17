@@ -4,12 +4,12 @@ Group members: (names and student numbers)
 
 ## 1. System overview
 
-The system answers research questions about the 25 assigned named entity recognition (NER) papers. Papers are turned into a Neo4j knowledge graph (KG) with Neo4j GraphRAG. Four agents, orchestrated by LangGraph, share one workflow state: they read the question, retrieve text and graph evidence, write an answer with paper and passage citations, and check every sentence against the evidence. All models run locally through Ollama (LLM `qwen3:8b`, embeddings `nomic-embed-text`), so the project needs no API key. The interface is a Vite, React and TypeScript application with a Three.js citation view, served as a static build by the same Python server (FastAPI).
+The system answers research questions about the 25 assigned named entity recognition (NER) papers. Papers are turned into a Neo4j knowledge graph (KG) with Neo4j GraphRAG. Five agents, orchestrated by LangGraph, share one workflow state: they read the question, query the graph with generated Cypher when the question counts or ranks, retrieve text and graph evidence, write an answer with paper and passage citations, and check every sentence against the evidence. All models run locally through Ollama (LLM `qwen3:8b`, embeddings `nomic-embed-text`), so the project needs no API key. The interface is a Vite, React and TypeScript application with a Three.js citation view, served as a static build by the same Python server (FastAPI).
 
 ```
-question -> Planner -> Retriever -> Answerer -> Verifier -> answer with citations
-                          |            ^            |
-                    Neo4j KG + texts   +-- retry ---+  (unsupported sentences)
+question -> Planner -+-----------------> Retriever -> Answerer -> Verifier -> answer with citations
+                     +-> Graph query --+     |            ^            |
+                         (text to Cypher)  Neo4j KG     +-- retry ---+  (unsupported sentences)
 ```
 
 ## 2. Knowledge graph
@@ -50,14 +50,15 @@ All agents read and write the same `State` (question, memory, plan, evidence, gr
 | **2 Retriever** | plan | numbered evidence `E1…En`, graph facts | Hybrid passage search (vector index plus full-text index, fused with reciprocal rank fusion), paper ranking with a title-match step for "which paper…" questions, Cypher queries for references, citations, shared citations, entities and relations; passages and graph facts are merged into one evidence list |
 | **3 Answerer** | question, evidence | answer with `[E#]` tags, citations | Lists of papers, references and citing papers are rendered directly from the graph; prose answers (details, comparisons, results, limitations) are written by the LLM from the evidence only |
 | **4 Verifier** | answer, evidence | verdict per sentence | A second LLM pass checks every sentence against the evidence it cites. If sentences are unsupported, the Answerer runs again once with that feedback; sentences still unsupported are removed |
+| **5 Graph query** | question, graph schema | read-only Cypher query, result rows | For counting and ranking questions over the whole collection ("which datasets are used by the most papers?") the LLM writes one Cypher query from the schema and four worked examples. The query is checked (read clauses only, one statement, at most 25 rows), run in a read-only transaction with a 5 s limit, and repaired once from the database error. The rows become the first evidence items; if the query fails, the normal search answers |
 
-Intents handled by the plan: `explore`, `details`, `references`, `cited_by`, `qa`. The workflow is a LangGraph state graph with a conditional edge from the Verifier back to the Answerer.
+Intents handled by the plan: `explore`, `details`, `references`, `cited_by`, `compare`, `graph_query`, `qa`. The workflow is a LangGraph state graph: a conditional edge after the Planner sends graph questions through the Graph query agent, and a conditional edge from the Verifier leads back to the Answerer.
 
 ## 4. Implementation
 
-Python 3.11, `neo4j-graphrag` (KG construction), Neo4j 5 with APOC (Docker), LangGraph (orchestration), Ollama (LLM and embeddings), FastAPI (API with streaming of agent steps), Vite, React, TypeScript and Three.js (interface). Paths are relative and commands are the same on Windows, macOS and Linux. The production build of the interface is committed, so running the project needs Docker, Ollama and Python only. Setup: `docker compose up -d`, `ollama pull` for the two models, `pip install -r requirements.txt`, `python -m paperagents load`, `python -m paperagents serve`.
+Python 3.11, `neo4j-graphrag` (KG construction), Neo4j 5 with APOC (Docker), LangGraph (orchestration), Ollama (LLM and embeddings), FastAPI (API with streaming of agent steps), Vite, React, TypeScript and Three.js (interface). Paths are relative and commands are the same on Windows, macOS and Linux. The production build of the interface is committed, so running the project needs Docker, Ollama and Python only. `python -m paperagents selftest` checks the graph, the safety checks of the Graph query agent and the wiring of all agents in a few seconds without the LLM. Setup: `docker compose up -d`, `ollama pull` for the two models, `pip install -r requirements.txt`, `python -m paperagents load`, `python -m paperagents serve`.
 
-The interface ("Cited Constellations") is ask-first. The answer streams token by token while the four agents report their steps and timings; every `[E#]` tag opens the cited passage with its paper. Next to the conversation a contained 3D constellation shows the 25 papers, grouped by research area and year, with the 101 in-collection citation links as lines; selecting a paper opens its details, references, citing papers and the entities the graph holds for it, and a plain paper list offers the same route without the 3D view. A library page searches and filters the collection. Neo4j and Ollama status are always visible, and offline, empty and error states are explicit. The six demo questions are stored with their real answers and can be replayed without the GPU, which keeps the online demonstration safe.
+The interface ("Cited Constellations") is ask-first. The answer streams token by token while the agents report their steps and timings, and the research trail shows the plan, any generated Cypher query and the verifier's verdict; every `[E#]` tag opens the cited passage with its paper. Next to the conversation a contained 3D constellation shows the 25 papers, grouped by research area and year, with the 101 in-collection citation links as lines; selecting a paper opens its details, references, citing papers and the entities the graph holds for it, and a plain paper list offers the same route without the 3D view. A library page searches and filters the collection. Neo4j and Ollama status are always visible, and offline, empty and error states are explicit. The six demo questions are stored with their real answers and can be replayed without the GPU, which keeps the online demonstration safe.
 
 ## 5. Example interactions
 
@@ -102,3 +103,4 @@ Failures are retrieval misses, not invented claims: in all four failed questions
 - A question that mixes two tasks, such as "which papers cite BERT and what do they say about its limits", is answered for its main intent only.
 - Reference parsing is deterministic and tuned for the author-year style of ACL papers; entries of other styles may be split imperfectly.
 - The verifier is an LLM check, not a proof; it lowers but does not remove wrong claims.
+- Graph query answers count papers whose text *mentions* an entity, and entity names are not fully unified ("ACE 2005" and "ACE2005"), so counts are approximate; the generated Cypher is shown in the interface so it can be checked.

@@ -7,6 +7,15 @@ from . import tools
 from .state import State
 
 
+def _row_text(row: dict) -> str:
+    parts = []
+    for key, value in row.items():
+        if isinstance(value, list):
+            value = ", ".join(str(v) for v in value[:20]) + (f" and {len(value) - 20} more" if len(value) > 20 else "")
+        parts.append(f"{key.replace('_', ' ')}: {value}")
+    return "; ".join(parts)[:900]
+
+
 def _evidence(items: list[dict]) -> list[dict]:
     seen, out = set(), []
     for item in items:
@@ -26,6 +35,13 @@ def run(state: State) -> dict:
     table: dict = {}
     facts: list[dict] = []
     chunk_ids: list[str] = []
+
+    if intent == "graph_query":
+        # rows of the generated Cypher query come first; passages follow as context (the qa search below)
+        for row in (state.get("graph_query") or {}).get("rows", [])[:15]:
+            pid = row.get("paper_id")
+            items.append({"kind": "graph", "paper_id": pid if isinstance(pid, int) else None, "text": "Knowledge graph query result: " + _row_text(row)})
+        intent = "qa"
 
     if intent == "explore":
         ranked = tools.rank_papers(plan["topic"], limit=8)

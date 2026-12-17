@@ -101,7 +101,7 @@ def stream_events(question: str, memory: dict | None) -> Iterator[dict]:
                    "plan": update.get("plan"), "verification": update.get("verification")}
         yield {"event": "answer", "answer": final.get("answer", ""), "citations": final.get("citations", []),
                "items": final.get("items", []), "memory": final.get("memory", {}), "table": final.get("table"),
-               "verification": final.get("verification"), "plan": final.get("plan"),
+               "verification": final.get("verification"), "plan": final.get("plan"), "graph_query": final.get("graph_query"),
                "under_the_hood": {"steps": steps, "calls": trace}}
     except Exception as error:  # noqa: BLE001 - show the problem in the interface instead of a dead stream
         yield {"event": "error", "message": f"{type(error).__name__}: {str(error)[:200]}"}

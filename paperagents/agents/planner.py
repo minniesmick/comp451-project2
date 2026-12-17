@@ -14,6 +14,7 @@ INTENTS = {
     "references": "which papers does a given paper cite (its reference list)",
     "cited_by": "which papers in the collection cite a given paper",
     "compare": "compare two or more specific papers or models (for example BERT versus LUKE)",
+    "graph_query": "count, rank or filter over the whole collection (how many papers..., which dataset or model is used by the most papers, which papers mention both X and Y, results per group)",
     "qa": "any other research question: datasets, results, limitations, explain a concept",
 }
 
@@ -58,7 +59,7 @@ def run(state: State) -> dict:
         intent = "qa"
     topic = plan.get("topic") if isinstance(plan.get("topic"), str) and plan.get("topic") else state["question"]
     subtasks = [s for s in plan.get("subtasks") or [] if isinstance(s, str)][:3] or [state["question"]]
-    agents = ["retriever", "answerer"] + (["verifier"] if intent in ("details", "qa", "compare") else [])
+    agents = (["graph_query"] if intent == "graph_query" else []) + ["retriever", "answerer"] + (["verifier"] if intent in ("details", "qa", "compare", "graph_query") else [])
     result = {"intent": intent, "paper_ids": paper_ids, "topic": topic, "subtasks": subtasks, "agents": agents}
     note = f"intent {intent}" + (f", paper {paper_ids}" if paper_ids else "") + f", {len(subtasks)} subtask(s)"
     return {"plan": result, "attempts": 0, "trace": [*(state.get("trace") or []), {"agent": "planner", "note": note, "plan": result, "seconds": round(time.time() - started, 1)}]}

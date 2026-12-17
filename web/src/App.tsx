@@ -29,6 +29,7 @@ import type {
   CitationLink,
   DemoInfo,
   EntityPaper,
+  GraphQuery,
   Paper,
   PaperDetailResponse,
   PaperGraphResponse,
@@ -57,6 +58,7 @@ interface ConversationMessage {
   items?: SearchItem[];
   verification?: Verification;
   plan?: ResearchPlan;
+  graphQuery?: GraphQuery;
   trace?: { steps: AgentStep[]; calls: TraceCall[] };
   resetCount?: number;
 }
@@ -86,6 +88,7 @@ function groupClass(group: string): string {
 function agentLabel(agent: string): string {
   const names: Record<string, string> = {
     planner: "Planner",
+    graph_query: "Graph query",
     retriever: "Retriever",
     answerer: "Answerer",
     verifier: "Verifier",
@@ -118,7 +121,9 @@ function StatusIndicator({
 function AgentTrace({ steps, streaming }: { steps: AgentStep[]; streaming: boolean }) {
   if (steps.length === 0 && !streaming) return null;
 
-  const agents = ["planner", "retriever", "answerer", "verifier"];
+  const plan = steps.find((step) => step.plan)?.plan;
+  const usesGraphQuery = plan?.agents.includes("graph_query") || steps.some((step) => step.agent === "graph_query");
+  const agents = ["planner", ...(usesGraphQuery ? ["graph_query"] : []), "retriever", "answerer", "verifier"];
   const completedAgents = new Set(steps.map((step) => step.agent.toLowerCase()));
   const nextAgent = agents.find((agent) => !completedAgents.has(agent));
   return (
@@ -231,14 +236,16 @@ function CitationSources({
 
 function ResearchTrail({
   plan,
+  graphQuery,
   verification,
   trace,
 }: {
   plan?: ResearchPlan;
+  graphQuery?: GraphQuery;
   verification?: Verification;
   trace?: ConversationMessage["trace"];
 }) {
-  if (!plan && !verification && !trace) return null;
+  if (!plan && !graphQuery && !verification && !trace) return null;
   return (
     <details className="research-trail">
       <summary>
@@ -253,6 +260,13 @@ function ResearchTrail({
             <ul>
               {plan.subtasks.map((task) => <li key={task}>{task}</li>)}
             </ul>
+          </section>
+        )}
+        {graphQuery?.cypher && (
+          <section className="graph-query-note">
+            <h4>Generated graph query</h4>
+            <p>{graphQuery.rows.length} row{graphQuery.rows.length === 1 ? "" : "s"} from the knowledge graph</p>
+            <pre>{graphQuery.cypher}</pre>
           </section>
         )}
         {verification && (
@@ -328,7 +342,7 @@ function AssistantResponse({
       {message.status === "complete" && (
         <>
           <CitationSources citations={citations} onOpenCitation={onOpenCitation} />
-          <ResearchTrail plan={message.plan} verification={message.verification} trace={message.trace} />
+          <ResearchTrail plan={message.plan} graphQuery={message.graphQuery} verification={message.verification} trace={message.trace} />
         </>
       )}
       {message.status === "streaming" && (
@@ -825,6 +839,7 @@ function App() {
               items: event.items,
               verification: event.verification,
               plan: event.plan,
+              graphQuery: event.graph_query,
               trace: event.under_the_hood,
             };
           case "error":
