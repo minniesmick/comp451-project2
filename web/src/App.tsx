@@ -29,6 +29,7 @@ import type {
   CitationLink,
   DemoInfo,
   EntityPaper,
+  GraphQuery,
   Paper,
   PaperDetailResponse,
   PaperGraphResponse,
@@ -57,6 +58,7 @@ interface ConversationMessage {
   items?: SearchItem[];
   verification?: Verification;
   plan?: ResearchPlan;
+  graphQuery?: GraphQuery;
   trace?: { steps: AgentStep[]; calls: TraceCall[] };
   resetCount?: number;
 }
@@ -86,6 +88,7 @@ function groupClass(group: string): string {
 function agentLabel(agent: string): string {
   const names: Record<string, string> = {
     planner: "Planner",
+    graph_query: "Graph query",
     retriever: "Retriever",
     answerer: "Answerer",
     verifier: "Verifier",
@@ -118,7 +121,9 @@ function StatusIndicator({
 function AgentTrace({ steps, streaming }: { steps: AgentStep[]; streaming: boolean }) {
   if (steps.length === 0 && !streaming) return null;
 
-  const agents = ["planner", "retriever", "answerer", "verifier"];
+  const plan = steps.find((step) => step.plan)?.plan;
+  const usesGraphQuery = plan?.agents.includes("graph_query") || steps.some((step) => step.agent === "graph_query");
+  const agents = ["planner", ...(usesGraphQuery ? ["graph_query"] : []), "retriever", "answerer", "verifier"];
   const completedAgents = new Set(steps.map((step) => step.agent.toLowerCase()));
   const nextAgent = agents.find((agent) => !completedAgents.has(agent));
   return (
@@ -167,16 +172,29 @@ function EvidenceAnswer({
               type="button"
               key={`${part}-${index}`}
               onClick={() => onOpenCitation(citation)}
-              aria-label={`Open ${citation.id}, ${citation.paper}`}
+              aria-label={`Open ${citation.id}, ${citation.paper ?? "knowledge graph result"}`}
             >
               {part}
             </button>
           );
         }
-        return <span key={`${index}-${part}`}>{part}</span>;
+        return <span key={`${index}-${part}`}>{renderEmphasis(part)}</span>;
       })}
     </div>
   );
+}
+
+/** Renders the Markdown emphasis the agents write (**bold**, *italic*) instead of showing the asterisks. */
+function renderEmphasis(text: string) {
+  return text.split(/(\*\*[^*\n]+?\*\*|\*[^*\s][^*\n]*?\*)/g).map((piece, index) => {
+    if (piece.length > 4 && piece.startsWith("**") && piece.endsWith("**")) {
+      return <strong key={index}>{piece.slice(2, -2)}</strong>;
+    }
+    if (piece.length > 2 && piece.startsWith("*") && piece.endsWith("*")) {
+      return <em key={index}>{piece.slice(1, -1)}</em>;
+    }
+    return piece;
+  });
 }
 
 function CitationSources({
@@ -196,17 +214,21 @@ function CitationSources({
       </summary>
       <div className="evidence-list">
         {citations.map((citation) => (
-          <article className="evidence-item" key={`${citation.id}-${citation.paper_id}`}>
+          <article className="evidence-item" key={`${citation.id}-${citation.paper_id ?? "graph"}`}>
             <div className="evidence-item-heading">
               <span className="evidence-key">{citation.id}</span>
-              <button
-                type="button"
-                className="evidence-paper-link"
-                onClick={() => onOpenCitation(citation)}
-              >
-                {citation.paper}
-                <ArrowUpRight size={13} aria-hidden="true" />
-              </button>
+              {citation.paper_id === null ? (
+                <span className="evidence-paper-link">{citation.paper ?? "Knowledge graph"}</span>
+              ) : (
+                <button
+                  type="button"
+                  className="evidence-paper-link"
+                  onClick={() => onOpenCitation(citation)}
+                >
+                  {citation.paper}
+                  <ArrowUpRight size={13} aria-hidden="true" />
+                </button>
+              )}
             </div>
             <p>{citation.passage}</p>
           </article>
@@ -218,14 +240,16 @@ function CitationSources({
 
 function ResearchTrail({
   plan,
+  graphQuery,
   verification,
   trace,
 }: {
   plan?: ResearchPlan;
+  graphQuery?: GraphQuery;
   verification?: Verification;
   trace?: ConversationMessage["trace"];
 }) {
-  if (!plan && !verification && !trace) return null;
+  if (!plan && !graphQuery && !verification && !trace) return null;
   return (
     <details className="research-trail">
       <summary>
@@ -240,6 +264,13 @@ function ResearchTrail({
             <ul>
               {plan.subtasks.map((task) => <li key={task}>{task}</li>)}
             </ul>
+          </section>
+        )}
+        {graphQuery?.cypher && (
+          <section className="graph-query-note">
+            <h4>Generated graph query</h4>
+            <p>{graphQuery.rows.length} row{graphQuery.rows.length === 1 ? "" : "s"} from the knowledge graph</p>
+            <pre>{graphQuery.cypher}</pre>
           </section>
         )}
         {verification && (
@@ -315,7 +346,7 @@ function AssistantResponse({
       {message.status === "complete" && (
         <>
           <CitationSources citations={citations} onOpenCitation={onOpenCitation} />
-          <ResearchTrail plan={message.plan} verification={message.verification} trace={message.trace} />
+          <ResearchTrail plan={message.plan} graphQuery={message.graphQuery} verification={message.verification} trace={message.trace} />
         </>
       )}
       {message.status === "streaming" && (
@@ -812,6 +843,7 @@ function App() {
               items: event.items,
               verification: event.verification,
               plan: event.plan,
+              graphQuery: event.graph_query,
               trace: event.under_the_hood,
             };
           case "error":
@@ -846,6 +878,7 @@ function App() {
   }
 
   function openCitation(citation: Citation) {
+    if (citation.paper_id === null) return;        // a graph-query row has no single source paper to open
     setSelectedPaperId(citation.paper_id);
     setView("workspace");
   }
@@ -855,7 +888,7 @@ function App() {
     const ids = [
       ...(current?.citations ?? []).map((citation) => citation.paper_id),
       ...(current?.items ?? []).map((item) => item.paper_id),
-    ];
+    ].filter((id): id is number => id !== null);
     return [...new Set(ids)];
   }, [messages]);
   const groupCounts = papers.reduce<Record<string, number>>((counts, paper) => {

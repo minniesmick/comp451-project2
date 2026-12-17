@@ -2160,3 +2160,27 @@ details[open] > summary > svg:last-child {
     transition-duration: 0.01ms !important;
   }
 }
+
+.answer-copy strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.answer-copy em {
+  font-style: italic;
+}
+
+.graph-query-note pre {
+  max-height: 180px;
+  margin: 7px 0 0;
+  overflow: auto;
+  padding: 10px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink-soft);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

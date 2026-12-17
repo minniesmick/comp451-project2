@@ -1,12 +1,16 @@
-"""The LangGraph workflow: planner -> retriever -> answerer -> verifier (-> answerer again when claims are unsupported)."""
+"""The LangGraph workflow: planner -> (graph query) -> retriever -> answerer -> verifier (-> answerer again when claims are unsupported)."""
 from __future__ import annotations
 
 from functools import lru_cache
 
 from langgraph.graph import END, START, StateGraph
 
-from . import answerer, planner, retriever, tools, verifier
+from . import answerer, graph_query, planner, retriever, tools, verifier
 from .state import State
+
+
+def _after_plan(state: State) -> str:
+    return "graph_query" if "graph_query" in state["plan"]["agents"] else "retriever"
 
 
 def _after_answer(state: State) -> str:
@@ -22,11 +26,13 @@ def _after_verify(state: State) -> str:
 def graph():
     g = StateGraph(State)
     g.add_node("planner", planner.run)
+    g.add_node("graph_query", graph_query.run)
     g.add_node("retriever", retriever.run)
     g.add_node("answerer", answerer.run)
     g.add_node("verifier", verifier.run)
     g.add_edge(START, "planner")
-    g.add_edge("planner", "retriever")
+    g.add_conditional_edges("planner", _after_plan, {"graph_query": "graph_query", "retriever": "retriever"})
+    g.add_edge("graph_query", "retriever")
     g.add_edge("retriever", "answerer")
     g.add_conditional_edges("answerer", _after_answer, {"verifier": "verifier", END: END})
     g.add_conditional_edges("verifier", _after_verify, {"answerer": "answerer", END: END})

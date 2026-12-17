@@ -18,6 +18,7 @@ def main() -> None:
     sub.add_parser("export", help="write the graph to export/graph.jsonl")
     sub.add_parser("load", help="load export/graph.jsonl into an empty Neo4j (no LLM needed)")
     sub.add_parser("doctor", help="check Neo4j, Ollama and the models")
+    sub.add_parser("selftest", help="quick checks of the graph and the agent wiring (Neo4j only, no LLM)")
     sub.add_parser("demo-record", help="answer the demo questions for real and store them for replay")
     sub.add_parser("evaluate", help="run the 20 evaluation questions and write eval/RESULTS.md")
     ask = sub.add_parser("ask", help="ask one question in the terminal")
@@ -41,6 +42,10 @@ def main() -> None:
         from . import doctor
 
         doctor.run()
+    elif args.cmd == "selftest":
+        from . import selftest
+
+        selftest.run()
     elif args.cmd == "demo-record":
         from . import demo
 

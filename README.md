@@ -1,13 +1,13 @@
 # Paper agents
 
 A multi-agent research assistant for the COMP 451 Project#2 paper collection (25 papers on named entity recognition).
-A Neo4j knowledge graph is built automatically with **Neo4j GraphRAG**, four **LangGraph** agents share one workflow state, and a
+A Neo4j knowledge graph is built automatically with **Neo4j GraphRAG**, five **LangGraph** agents share one workflow state, and a
 local LLM (Ollama) writes answers that cite papers and passages. Everything runs on your own machine: no API key, no cost.
 
 ```
-question ──► Planner ──► Retriever ──► Answerer ──► Verifier ──► answer + citations
-              (LLM)      passages +     (LLM)        (LLM)          ▲        │
-                         graph (Neo4j)                 └── unsupported claims ┘ (one retry)
+question ──► Planner ──┬──────────────────────► Retriever ──► Answerer ──► Verifier ──► answer + citations
+              (LLM)    └─► Graph query (LLM ─┘     passages +     (LLM)        (LLM)          ▲        │
+                           writes Cypher)          graph (Neo4j)                 └── unsupported claims ┘ (one retry)
 ```
 
 ## Quick start
@@ -25,6 +25,7 @@ python -m pip install -r requirements.txt      # use .venv\Scripts\python on Win
 python -m paperagents download                 # the 25 PDFs from ACL Anthology, plus their text
 python -m paperagents load                     # ready-made knowledge graph from export/graph.jsonl (minutes)
 python -m paperagents doctor                   # checks Neo4j, Ollama, models and graph
+python -m paperagents selftest                 # graph and agent wiring, no LLM needed (seconds)
 python -m paperagents serve                    # open http://localhost:8000
 ```
 
@@ -66,9 +67,10 @@ Citations are extracted deterministically: a reference entry counts as a citatio
 | Planner | question, conversation memory | plan: intent, papers, topic, subtasks, agents to run | LLM reads the question, resolves "the first paper" or "this paper", splits the question into subtasks, decides whether verification is needed |
 | Retriever | plan | evidence list `E1…En`, graph facts | hybrid search over passages (vector + full text, reciprocal rank fusion), Cypher over the graph (references, citations, entities, relations) |
 | Answerer | question, evidence | answer with `[E#]` tags, citations | lists come straight from the graph; prose answers are written by the LLM from the evidence only |
+| Graph query | question | Cypher query, result rows | for counting and ranking questions over the whole collection the LLM writes one read-only Cypher query from the graph schema; it is checked, run in a read transaction with a time limit and repaired once from the database error |
 | Verifier | answer, evidence | per-sentence verdict | LLM fact check of every sentence against the evidence it cites; unsupported sentences send the work back to the Answerer once, then they are removed |
 
-Intents: `explore` (papers about a topic), `details` (one paper), `references` (what a paper cites), `cited_by` (who cites it), `qa` (anything else, including comparisons).
+Intents: `explore` (papers about a topic), `details` (one paper), `references` (what a paper cites), `cited_by` (who cites it), `compare` (two or more papers), `graph_query` (counts and rankings, e.g. "which datasets are used by the most papers"), `qa` (anything else).
 All agents read and write the same `State` (`paperagents/agents/state.py`), orchestrated by LangGraph (`paperagents/agents/workflow.py`).
 
 ### Example conversation

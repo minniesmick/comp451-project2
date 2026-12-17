@@ -21,6 +21,11 @@ def sentences(text: str) -> list[str]:
 def run(state: State) -> dict:
     started = time.time()
     answer, evidence = state["answer"], state.get("evidence") or []
+    if state["plan"]["intent"] == "graph_query" and answer.startswith("The knowledge graph returned"):
+        # every line of this answer is a database row copied as it is: there is no model-written claim to check
+        rows = len(evidence)
+        return {"verification": {"checked": rows, "unsupported": [], "supported": rows},
+                "trace": [*(state.get("trace") or []), {"agent": "verifier", "note": f"{rows} database row(s) copied unchanged", "seconds": 0.0}]}
     parts = sentences(answer)
     valid_tags = {e["id"] for e in evidence}
     listing = "\n\n".join(f"[{e['id']}] {e['text']}" for e in evidence)

@@ -14,6 +14,8 @@ class State(TypedDict, total=False):
     memory: Memory
     # written by the planner
     plan: dict[str, Any]      # intent, paper_ids, topic, subtasks
+    # written by the graph query agent (text to Cypher)
+    graph_query: dict[str, Any]   # cypher, rows, attempts, error
     # written by the retriever
     evidence: list[dict]      # {id: 'E1', kind, paper_id, text, ...}
     graph_facts: list[dict]

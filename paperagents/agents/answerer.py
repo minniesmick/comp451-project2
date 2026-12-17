@@ -82,18 +82,52 @@ def run(state: State) -> dict:
             lines = [f"{len(evidence)} papers in the collection cite **{p['title']}**:"]
             lines += [f"{i}. **{e['title']}** ({e['venue']}) [{e['id']}]" for i, e in enumerate(evidence, 1)]
         else:
-            lines = [f"No paper in the collection cites **{p['title']}**."]
+            newer = sum(1 for q in tools.all_papers() if q["year"] > p["year"])
+            when = "it is one of the newest papers in the collection" if not newer else f"only {newer} of the other papers were published after it"
+            lines = [f"No paper in the collection cites **{p['title']}** ({p['year']}); {when}."]
+            shared = [f for f in state.get("graph_facts") or [] if f.get("kind") == "shared_citation" and f["others"]]
+            if shared:
+                lines.append("\nIt is linked to the collection through the papers it cites. These papers cite the same works:")
+                for f in shared:
+                    names = ", ".join(f"{o['short']} ({o['year']})" for o in f["others"])
+                    more = f" and {f['n'] - len(f['others'])} more" if f["n"] > len(f["others"]) else ""
+                    lines.append(f"- **{f['title']}** ({f['year']}) is also cited by {names}{more}.")
+                lines.append("\nAsk *which papers cite the first one* to follow a citation chain.")
+            answer = "\n".join(lines)
+            items = [{"paper_id": f["id"], "title": f["title"], "year": f["year"]} for f in shared]
+            memory["last_list"] = [i["paper_id"] for i in items] or memory.get("last_list", [])
+            memory["focus"] = p["id"]
+            citations = _citations(answer, evidence)
+            return {"answer": answer, "citations": citations, "items": items, "memory": memory, "attempts": state.get("attempts", 0) + 1,
+                    "trace": [*(state.get("trace") or []), {"agent": "answerer", "note": f"no citing paper, {len(shared)} shared citation(s)", "seconds": round(time.time() - started, 1)}]}
         answer = "\n".join(lines)
         items = [{"paper_id": e["paper_id"], "title": e["title"], "year": e["year"], "venue": e["venue"]} for e in evidence]
         memory["last_list"] = [i["paper_id"] for i in items] or memory.get("last_list", [])
         memory["focus"] = p["id"]
+    elif intent == "graph_query" and evidence and evidence[0]["text"].startswith("Knowledge graph query result: "):
+        # The rows come from the database, so they are listed as they are: a small model asked to restate them tends to say the evidence
+        # does not answer the question. Counts stay exactly the numbers the query returned.
+        lines = [f"The knowledge graph returned {len(evidence)} result{'' if len(evidence) == 1 else 's'} for this question:"]
+        for e in evidence:
+            lines.append(f"- {e['text'][len('Knowledge graph query result: '):]} [{e['id']}]")
+        if any(re.search(r"(^|; )papers: \d+", e["text"]) for e in evidence):
+            lines.append("\nA count is the number of papers whose text mentions the item.")
+        answer = "\n".join(lines)
+        items = [{"paper_id": q["id"], "title": q["title"], "year": q["year"], "venue": q["venue"]} for q in (tools.paper(e["paper_id"]) for e in evidence if e.get("paper_id")) if q]
+        memory["last_list"] = [i["paper_id"] for i in items] or memory.get("last_list", [])
     else:
         feedback = ""
         if state.get("verification", {}).get("unsupported"):
             feedback = "\n\nA reviewer found these sentences NOT supported by the evidence; fix or drop them:\n" + "\n".join(f"- {s}" for s in state["verification"]["unsupported"])
         question = state["question"]
+        if intent == "graph_query":
+            question += (" (Evidence items marked 'Knowledge graph query result' are rows of a database query over the whole collection: "
+                         "base counts and rankings on them, and say that they count papers whose text mentions the item.)")
         if intent == "compare":
-            question += " (Compare them aspect by aspect: models and methods, datasets, reported results, limitations. Start with the main difference. A table of graph facts is shown next to your answer.)"
+            question += (" (Answer exactly what is asked, starting with the main difference, and say for EACH paper what its own passages say on that point. "
+                         "Use the knowledge-graph facts only where they bear on the question, and quote scores only when the question is about results. "
+                         "Do not say what a paper does unless a passage from that paper says it; if a paper's passages are silent on the point, say so. "
+                         "A table of graph facts is shown next to your answer, so do not repeat it.)")
         user = f"Question: {question}\n\nEvidence:\n{_evidence_text(evidence)}{feedback}"
         writer = get_stream_writer()
         writer({"reset": True})                     # a new round starts: the interface clears the text it showed so far
