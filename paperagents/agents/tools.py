@@ -93,6 +93,33 @@ def rank_papers(query: str, limit: int = 10) -> list[dict]:
     return [{**paper(pid), "score": round(score, 4)} for pid, score in ranked]
 
 
+_TITLE_STOP = set("which what how do does paper papers the a an of for on in and to with by via is are use uses used using this that "
+                  "from as study studies named entity entities recognition ner".split())
+
+
+def _stem(word: str) -> str:
+    for suffix in ("ations", "ation", "ings", "ing", "ers", "ed", "es"):
+        if word.endswith(suffix) and len(word) - len(suffix) >= 4:
+            return word[: -len(suffix)]
+    return word[:-1] if word.endswith("s") and len(word) >= 4 else word
+
+
+def _title_words(text: str) -> set[str]:
+    return {_stem(w) for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in _TITLE_STOP and len(w) > 2}
+
+
+def title_matches(query: str, minimum: int = 3, limit: int = 3) -> list[int]:
+    """Papers whose title shares the most content words with the question (stemmed, stop words and the collection's common words removed).
+
+    Questions like "which paper pretrains a language model on scientific text" often repeat the title in other words, while the
+    passages describe the method generically; this catches those papers. Only papers within two words of the best match count.
+    """
+    words = _title_words(query)
+    scored = sorted(((len(words & _title_words(p["title"])), p["id"]) for p in all_papers()), reverse=True)
+    best = scored[0][0] if scored else 0
+    return [pid for overlap, pid in scored if overlap >= max(minimum, best - 2)][:limit]
+
+
 def opening_chunks(paper_id: int, n: int = 2) -> list[dict]:
     return db.run(
         "MATCH (:Paper {id: $id})-[:HAS_CHUNK]->(c:Chunk) RETURN elementId(c) AS id, c.text AS text, c.paper_id AS paper_id, c.index AS idx ORDER BY c.index LIMIT $n",
@@ -132,6 +159,15 @@ def references_of(paper_id: int) -> list[dict]:
 
 def cited_by(paper_id: int) -> list[dict]:
     return db.run("MATCH (a:Paper)-[:CITES]->(:Paper {id: $id}) RETURN a.id AS id, a.title AS title, a.year AS year, a.venue AS venue ORDER BY a.year, a.id", id=paper_id)
+
+
+def shared_citations(paper_id: int, limit: int = 5) -> list[dict]:
+    """For each collection paper that paper_id cites, the other collection papers that also cite it (bibliographic coupling)."""
+    return db.run(
+        "MATCH (:Paper {id: $id})-[:CITES]->(c:Paper) OPTIONAL MATCH (o:Paper)-[:CITES]->(c) WHERE o.id <> $id "
+        "WITH c, o ORDER BY o.year DESC, o.id WITH c, collect(o {.id, .title, .short, .year}) AS others "
+        "RETURN c.id AS id, c.title AS title, c.short AS short, c.year AS year, size(others) AS n, others[0..$limit] AS others "
+        "ORDER BY n DESC, c.year", id=paper_id, limit=limit)
 
 
 def cites_in_collection(paper_id: int) -> list[dict]:

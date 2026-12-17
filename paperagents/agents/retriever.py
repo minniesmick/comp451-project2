@@ -53,6 +53,8 @@ def run(state: State) -> dict:
     elif intent == "cited_by":
         for p in tools.cited_by(ids[0]):
             items.append({"kind": "paper", "paper_id": p["id"], "text": "", "title": p["title"], "year": p["year"], "venue": p["venue"]})
+        if not items:      # nobody in the collection cites it: graph facts on the papers it is connected to through shared citations
+            facts = [{"kind": "shared_citation", **row} for row in tools.shared_citations(ids[0])]
     elif intent == "compare":
         table = tools.comparison_table(ids[:4])
         for column, grouped in zip(table["columns"], [tools.entities_of(c["paper_id"], per_label=5) for c in table["columns"]]):
@@ -72,9 +74,11 @@ def run(state: State) -> dict:
                 chunk_ids.append(hit["id"])
         if not scope:
             # a question about "which paper" must see the best passage of the best-matching papers, not only the best passages overall
-            for ranked in tools.rank_papers(state["question"], limit=4):
-                for hit in tools.chunk_search(state["question"], k=1, paper_ids=[ranked["id"]]):
-                    items.append({"kind": "passage", "paper_id": ranked["id"], "text": tools.clean(hit["text"])[:1100]})
+            candidates = [r["id"] for r in tools.rank_papers(state["question"], limit=4)]
+            candidates += [pid for pid in tools.title_matches(state["question"]) if pid not in candidates]
+            for pid in candidates:
+                for hit in tools.chunk_search(state["question"], k=1, paper_ids=[pid]):
+                    items.append({"kind": "passage", "paper_id": pid, "text": tools.clean(hit["text"])[:1100]})
                     chunk_ids.append(hit["id"])
         for pid in ids[:3]:
             entities = tools.entities_of(pid, per_label=5)

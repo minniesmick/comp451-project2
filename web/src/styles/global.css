@@ -2160,3 +2160,12 @@ details[open] > summary > svg:last-child {
     transition-duration: 0.01ms !important;
   }
 }
+
+.answer-copy strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.answer-copy em {
+  font-style: italic;
+}

@@ -173,10 +173,23 @@ function EvidenceAnswer({
             </button>
           );
         }
-        return <span key={`${index}-${part}`}>{part}</span>;
+        return <span key={`${index}-${part}`}>{renderEmphasis(part)}</span>;
       })}
     </div>
   );
+}
+
+/** Renders the Markdown emphasis the agents write (**bold**, *italic*) instead of showing the asterisks. */
+function renderEmphasis(text: string) {
+  return text.split(/(\*\*[^*\n]+?\*\*|\*[^*\s][^*\n]*?\*)/g).map((piece, index) => {
+    if (piece.length > 4 && piece.startsWith("**") && piece.endsWith("**")) {
+      return <strong key={index}>{piece.slice(2, -2)}</strong>;
+    }
+    if (piece.length > 2 && piece.startsWith("*") && piece.endsWith("*")) {
+      return <em key={index}>{piece.slice(1, -1)}</em>;
+    }
+    return piece;
+  });
 }
 
 function CitationSources({
