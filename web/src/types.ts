@@ -70,9 +70,10 @@ export interface DemoInfo {
 
 export interface Citation {
   id: string;
-  paper_id: number;
-  paper: string;
-  year: number;
+  /** Evidence taken from a knowledge-graph query or relation has no single source paper: these three are then null. */
+  paper_id: number | null;
+  paper: string | null;
+  year: number | null;
   passage: string;
   kind: string;
 }

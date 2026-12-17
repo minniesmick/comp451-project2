@@ -91,9 +91,9 @@ function parseCitation(value: unknown): Extract<AskEvent, { event: "answer" }>["
   if (
     !isRecord(value) ||
     typeof value.id !== "string" ||
-    typeof value.paper_id !== "number" ||
-    typeof value.paper !== "string" ||
-    typeof value.year !== "number" ||
+    !(value.paper_id === null || typeof value.paper_id === "number") ||
+    !(value.paper === null || typeof value.paper === "string") ||
+    !(value.year === null || typeof value.year === "number") ||
     typeof value.passage !== "string" ||
     typeof value.kind !== "string"
   ) {

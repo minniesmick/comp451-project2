@@ -104,6 +104,17 @@ def run(state: State) -> dict:
         items = [{"paper_id": e["paper_id"], "title": e["title"], "year": e["year"], "venue": e["venue"]} for e in evidence]
         memory["last_list"] = [i["paper_id"] for i in items] or memory.get("last_list", [])
         memory["focus"] = p["id"]
+    elif intent == "graph_query" and evidence and evidence[0]["text"].startswith("Knowledge graph query result: "):
+        # The rows come from the database, so they are listed as they are: a small model asked to restate them tends to say the evidence
+        # does not answer the question. Counts stay exactly the numbers the query returned.
+        lines = [f"The knowledge graph returned {len(evidence)} result{'' if len(evidence) == 1 else 's'} for this question:"]
+        for e in evidence:
+            lines.append(f"- {e['text'][len('Knowledge graph query result: '):]} [{e['id']}]")
+        if any(re.search(r"(^|; )papers: \d+", e["text"]) for e in evidence):
+            lines.append("\nA count is the number of papers whose text mentions the item.")
+        answer = "\n".join(lines)
+        items = [{"paper_id": q["id"], "title": q["title"], "year": q["year"], "venue": q["venue"]} for q in (tools.paper(e["paper_id"]) for e in evidence if e.get("paper_id")) if q]
+        memory["last_list"] = [i["paper_id"] for i in items] or memory.get("last_list", [])
     else:
         feedback = ""
         if state.get("verification", {}).get("unsupported"):

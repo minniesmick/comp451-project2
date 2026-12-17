@@ -172,7 +172,7 @@ function EvidenceAnswer({
               type="button"
               key={`${part}-${index}`}
               onClick={() => onOpenCitation(citation)}
-              aria-label={`Open ${citation.id}, ${citation.paper}`}
+              aria-label={`Open ${citation.id}, ${citation.paper ?? "knowledge graph result"}`}
             >
               {part}
             </button>
@@ -214,17 +214,21 @@ function CitationSources({
       </summary>
       <div className="evidence-list">
         {citations.map((citation) => (
-          <article className="evidence-item" key={`${citation.id}-${citation.paper_id}`}>
+          <article className="evidence-item" key={`${citation.id}-${citation.paper_id ?? "graph"}`}>
             <div className="evidence-item-heading">
               <span className="evidence-key">{citation.id}</span>
-              <button
-                type="button"
-                className="evidence-paper-link"
-                onClick={() => onOpenCitation(citation)}
-              >
-                {citation.paper}
-                <ArrowUpRight size={13} aria-hidden="true" />
-              </button>
+              {citation.paper_id === null ? (
+                <span className="evidence-paper-link">{citation.paper ?? "Knowledge graph"}</span>
+              ) : (
+                <button
+                  type="button"
+                  className="evidence-paper-link"
+                  onClick={() => onOpenCitation(citation)}
+                >
+                  {citation.paper}
+                  <ArrowUpRight size={13} aria-hidden="true" />
+                </button>
+              )}
             </div>
             <p>{citation.passage}</p>
           </article>
@@ -874,6 +878,7 @@ function App() {
   }
 
   function openCitation(citation: Citation) {
+    if (citation.paper_id === null) return;        // a graph-query row has no single source paper to open
     setSelectedPaperId(citation.paper_id);
     setView("workspace");
   }
@@ -883,7 +888,7 @@ function App() {
     const ids = [
       ...(current?.citations ?? []).map((citation) => citation.paper_id),
       ...(current?.items ?? []).map((item) => item.paper_id),
-    ];
+    ].filter((id): id is number => id !== null);
     return [...new Set(ids)];
   }, [messages]);
   const groupCounts = papers.reduce<Record<string, number>>((counts, paper) => {

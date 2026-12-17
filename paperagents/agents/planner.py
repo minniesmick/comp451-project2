@@ -53,6 +53,9 @@ def run(state: State) -> dict:
     if intent in ("details", "references", "cited_by") and not paper_ids:
         intent = "explore"          # no paper could be identified: fall back to a topic search
     wants_comparison = re.search(r"\b(differ\w*|compar\w*|versus|vs\.?|contrast\w*|better|between)\b", state["question"], re.I)
+    counts_or_ranks = re.search(r"\b(how many|most|least|each|per|both|number of|count|rank\w*|top|common\w*|highest|lowest|average|more than|fewer|at least)\b", state["question"], re.I)
+    if intent == "graph_query" and not counts_or_ranks:
+        intent = "qa"          # "which papers do X" is a lookup in the texts; only counting, ranking and combining questions go to generated Cypher
     if intent == "qa" and len(paper_ids) >= 2 and wants_comparison:
         intent = "compare"
     if intent == "compare" and len(paper_ids) < 2:

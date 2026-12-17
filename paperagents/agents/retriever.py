@@ -37,11 +37,12 @@ def run(state: State) -> dict:
     chunk_ids: list[str] = []
 
     if intent == "graph_query":
-        # rows of the generated Cypher query come first; passages follow as context (the qa search below)
-        for row in (state.get("graph_query") or {}).get("rows", [])[:15]:
+        # The rows of the generated Cypher query ARE the evidence. Passages next to them pull a small model away from the rows
+        # (it answered "only BERT" from 14 rows and "not enough evidence" from 3), so with rows there is no passage search at all.
+        for row in (state.get("graph_query") or {}).get("rows", [])[:25]:
             pid = row.get("paper_id")
             items.append({"kind": "graph", "paper_id": pid if isinstance(pid, int) else None, "text": "Knowledge graph query result: " + _row_text(row)})
-        intent = "qa"
+        intent = "graph_rows" if items else "qa"          # the query failed or found nothing: fall back to searching the texts
 
     if intent == "explore":
         ranked = tools.rank_papers(plan["topic"], limit=8)
@@ -81,6 +82,8 @@ def run(state: State) -> dict:
             for hit in tools.chunk_search(state["question"], k=3, paper_ids=[pid]):
                 items.append({"kind": "passage", "paper_id": pid, "text": tools.clean(hit["text"])[:1000]})
                 chunk_ids.append(hit["id"])
+    elif intent == "graph_rows":
+        pass
     else:  # qa
         scope = ids or None
         for sub in plan["subtasks"]:
@@ -107,7 +110,7 @@ def run(state: State) -> dict:
         if facts and intent != "explore":
             items.append({"kind": "graph", "paper_id": None, "text": "Graph relations: " + "; ".join(
                 f"{f['source']} -{f['relation']}-> {f['target']}" for f in facts[:14])})
-    evidence = _evidence(items) if intent in ("details", "qa", "compare") else [{**item, "id": f"E{i + 1}"} for i, item in enumerate(items)]
+    evidence = _evidence(items) if intent in ("details", "qa", "compare", "graph_rows") else [{**item, "id": f"E{i + 1}"} for i, item in enumerate(items)]
     note = f"{len(evidence)} evidence item(s), {len(facts)} graph fact(s)"
     return {"evidence": evidence, "graph_facts": facts, **({"table": table} if intent == "compare" else {}),
             "trace": [*(state.get("trace") or []), {"agent": "retriever", "note": note, "seconds": round(time.time() - started, 1)}]}
