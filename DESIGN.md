@@ -1,37 +1,22 @@
-# Design: Cited Constellations
+# Design: Veritas
 
 ## Direction
 
-The user-selected direction is **Cited Constellations**: a luxury, dark research workspace that makes the collection's real citation relationships spatially explorable without letting the graph outrank the research question and its evidence.
-
-The implementation follows the direction contract in [`.impeccable/surfaces/web-src-app-tsx.md`](./.impeccable/surfaces/web-src-app-tsx.md). The Python API and local Neo4j/Ollama workflow remain the sources of truth; paper records and citation edges are not fabricated.
+A premium, quiet research workspace. Evidence is the main subject; decoration stays out of the way.
 
 ## Visual system
 
-- Deep chart navy grounds the workspace; warm paper ivory carries editorial headings and reading content.
-- Restrained brass and coral accents distinguish actions and research groups; slate lines and coordinate rules provide structure.
-- Editorial serif display type contrasts with precise sans-serif reading text and compact monospaced metadata.
-- A compact navigation rail frames the ask-first workspace. On wide screens, the question and answer occupy the primary column while the contained citation constellation sits alongside them.
-- On narrow screens, navigation and workspace content stack into a single readable column.
+- Night theme by default (warm near-black, amber accent); ivory theme as the alternative. All colours are tokens in `web/src/tokens.css`.
+- Lux Caslon for page titles, Source Serif for answers and paper titles, Source Sans for the interface, Source Code for measurements. Fonts are bundled, so nothing loads from the network.
+- One colour per research group (general, nested, biomedical), used in the same way everywhere.
+- Motion is short and shows state: entering content, the running agent, chart growth. `prefers-reduced-motion` switches it off.
 
-## Interaction
+## Views
 
-1. Ask a question or replay one of the recorded demo questions.
-2. Read the answer and follow its evidence citations.
-3. Select a graph node or paper-list item to inspect the paper and its real in-collection citation neighborhood.
-4. Browse and filter the 25-paper collection in the library.
+Ask, Library, Paper, Graph, Insights, Demos and Presentation mode. Routes use the URL hash.
 
-The graph has a readable paper-list alternative for keyboard and non-3D access. Service state and loading, empty, offline, and error states remain part of the interface.
+## Rules
 
-## Review captures
-
-The review captures are saved under [`screenshots/`](./screenshots/). Each filename records the view and viewport; the evidence capture also records the selected-paper state.
-
-| File | Viewport | State |
-| --- | --- | --- |
-| [`review-workspace-desktop-1280.png`](./screenshots/review-workspace-desktop-1280.png) | 1280 × 800 | Workspace, empty question |
-| [`review-workspace-tablet-768.png`](./screenshots/review-workspace-tablet-768.png) | 768 × 1024 | Workspace, responsive stack |
-| [`review-workspace-mobile-375.png`](./screenshots/review-workspace-mobile-375.png) | 375 × 812 | Workspace, mobile |
-| [`review-workspace-evidence-desktop-1280.png`](./screenshots/review-workspace-evidence-desktop-1280.png) | 1280 × 800 | Answer, evidence, and selected paper |
-| [`review-library-desktop-1280.png`](./screenshots/review-library-desktop-1280.png) | 1280 wide | Full paper library |
-| [`review-library-mobile-375.png`](./screenshots/review-library-mobile-375.png) | 375 wide | Full paper library, mobile |
+- Show only values that come from the backend. Do not invent figures.
+- Agents run one after another; the interface must not show them as parallel.
+- A dataset count is a mention in the text, not proof of an evaluation.

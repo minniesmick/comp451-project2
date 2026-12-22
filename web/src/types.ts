@@ -126,6 +126,7 @@ export interface AnswerPayload {
   memory: Record<string, unknown>;
   verification?: Verification;
   plan?: ResearchPlan;
+  table?: ComparisonTable;
   under_the_hood?: {
     steps: AgentStep[];
     calls: TraceCall[];
@@ -136,7 +137,19 @@ export type AskEvent =
   | { event: "step"; agent: AgentStep["agent"]; note: string; seconds: number; plan?: ResearchPlan; verification?: Verification }
   | { event: "token"; text: string }
   | { event: "reset" }
-  | { event: "answer"; answer: AnswerPayload["answer"]; citations: Citation[]; items: SearchItem[]; memory: Record<string, unknown>; verification?: Verification; plan?: ResearchPlan; graph_query?: GraphQuery; under_the_hood?: AnswerPayload["under_the_hood"] }
+  | { event: "answer"; answer: AnswerPayload["answer"]; citations: Citation[]; items: SearchItem[]; memory: Record<string, unknown>; verification?: Verification; plan?: ResearchPlan; graph_query?: GraphQuery; table?: ComparisonTable; under_the_hood?: AnswerPayload["under_the_hood"] }
   | { event: "error"; message: string };
 
 export type RequestMemory = Record<string, unknown> | null;
+
+export interface ComparisonTable {
+  columns: Array<{ paper_id: number; title: string; short: string; year: number; group: string }>;
+  rows: Array<{ label: string; cells: string[][] }>;
+}
+
+export interface Insights {
+  datasets: Array<{ name: string; papers: number }>;
+  entity_types: Array<{ type: string; count: number }>;
+  evaluation: { questions: number; citation_questions: number; retrieved: number; verified: number; precision: number; recall: number; median_seconds: number } | null;
+  runs: Array<{ question: string; steps: Array<{ agent: string; seconds: number }> }>;
+}
