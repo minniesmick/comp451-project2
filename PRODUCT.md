@@ -20,7 +20,7 @@ Help users investigate the COMP 451 named-entity-recognition paper collection, e
 
 ## Positioning
 
-A locally operated research assistant combines a Neo4j knowledge graph, hybrid passage search, and a four-agent workflow that plans, retrieves, answers, and verifies. Answers are tied to the collection's evidence rather than presented as unsupported general claims.
+A locally operated research assistant combines a Neo4j knowledge graph, hybrid passage search, and a five-agent workflow that plans, queries the graph, retrieves, answers, and verifies. Answers are tied to the collection's evidence rather than presented as unsupported general claims.
 
 ## Operating Context
 
@@ -29,7 +29,7 @@ The application is intended for local development and demonstration with the exi
 ## Capabilities and Constraints
 
 - The API exposes status, paper collection, graph, paper detail and paper graph, entity-to-paper lookup, demo questions, and streamed question answers.
-- Preserve the Planner → Retriever → Answerer → Verifier workflow, paper and graph exploration, citations, and demo mode using the real API and demo data.
+- Preserve the Planner → Graph query → Retriever → Answerer → Verifier workflow, paper and graph exploration, citations, and demo mode using the real API and demo data.
 - The existing collection contains 25 NER papers. Local Ollama and Neo4j operation is a confirmed product constraint.
 - Do not invent papers, research findings, testimonials, customer claims, or other unsupported content.
 - The active interface is Veritas (see `DESIGN.md`). It keeps the Python API, Neo4j/Ollama workflow, paper collection and recorded demo data.

@@ -187,6 +187,8 @@ pre { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 12.
 .detail h1 { font-size: 34px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .entities { display: grid; grid-template-columns: 110px 1fr; gap: 10px; border-top: 1px solid var(--border); padding-top: 10px; }
+.relations { list-style: none; padding: 0; max-height: 320px; overflow: auto; }
+.relations span { color: var(--muted); font-size: 13px; margin-right: 6px; }
 .figures { display: flex; flex-wrap: wrap; gap: 36px; }
 .figures div { display: flex; flex-direction: column; }
 .figures dd { font: 400 34px var(--display); }
