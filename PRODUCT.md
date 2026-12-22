@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-FastAPI and the existing Python research workflow, with a Vite, React, TypeScript, and Three.js web client.
+FastAPI and the existing Python research workflow, with a Vite, React and TypeScript web client.
 
 ## Users
 
@@ -32,11 +32,11 @@ The application is intended for local development and demonstration with the exi
 - Preserve the Planner → Retriever → Answerer → Verifier workflow, paper and graph exploration, citations, and demo mode using the real API and demo data.
 - The existing collection contains 25 NER papers. Local Ollama and Neo4j operation is a confirmed product constraint.
 - Do not invent papers, research findings, testimonials, customer claims, or other unsupported content.
-- The active interface is the user-selected Cited Constellations direction. It replaces the prior presentation while preserving the existing Python API, Neo4j/Ollama workflow, paper collection, and recorded demo data.
+- The active interface is Veritas (see `DESIGN.md`). It keeps the Python API, Neo4j/Ollama workflow, paper collection and recorded demo data.
 
 ## Brand Commitments
 
-The user-selected Cited Constellations direction uses a deep chart-navy palette, warm editorial type, restrained brass and coral accents, and a contained 3D visualization of real citation links. The experience should feel luxury and premium, with polished motion and clear feedback, while keeping research questions and evidence primary.
+Veritas uses a warm night theme with an amber accent and an ivory alternative. It should feel premium, with purposeful motion, while research questions and evidence stay primary.
 
 ## Evidence on Hand
 

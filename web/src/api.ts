@@ -1,5 +1,7 @@
 import type {
   AskEvent,
+  ComparisonTable,
+  Insights,
   DemoInfo,
   EntityPaper,
   GraphResponse,
@@ -211,6 +213,8 @@ function parseEvent(line: string): AskEvent {
         plan: parsePlan(value.plan),
         verification: parseVerification(value.verification),
         graph_query: parseGraphQuery(value.graph_query),
+        // built by our own server from the graph; only the two arrays are checked
+        table: isRecord(value.table) && Array.isArray(value.table.columns) && Array.isArray(value.table.rows) ? (value.table as unknown as ComparisonTable) : undefined,
         under_the_hood: parseUnderTheHood(value.under_the_hood),
       };
     }
@@ -241,6 +245,7 @@ export const api = {
   entityPapers: (id: string, signal?: AbortSignal) =>
     getJson<EntityPaper[]>(`/api/entity/papers?${new URLSearchParams({ id })}`, signal),
   demo: (signal?: AbortSignal) => getJson<DemoInfo>("/api/demo", signal),
+  insights: (signal?: AbortSignal) => getJson<Insights>("/api/insights", signal),
   async ask(
     question: string,
     memory: RequestMemory,

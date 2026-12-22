@@ -86,15 +86,16 @@ User:   Which papers in this collection cite that paper?
 System: the papers with a CITES edge to it
 ```
 
-## Interface: Cited Constellations
+## Interface: Veritas
 
-The active client is a Vite, React, TypeScript, and Three.js application (`web/`) in the user-selected Cited Constellations direction.
+The client (`web/`) is a Vite, React and TypeScript application. It has a night theme (default) and an ivory theme.
 
-- **Ask-first workspace:** ask questions across the 25-paper collection or replay one of the six recorded demo questions.
-- **Evidence-led answers:** stream the existing Planner → Retriever → Answerer → Verifier workflow, open cited passages, and inspect the research trace.
-- **Citation constellation:** explore real in-collection citation links, organized by research group and year. Selecting a paper opens its collection details; a readable paper list provides an alternative to the 3D graph.
-- **Paper library:** search and filter the collection by paper metadata and research group.
-- **Local operation:** Neo4j and Ollama status remain visible; loading, empty, offline, and error states are explicit.
+- **Ask:** question box, starter questions and recorded replays. While an answer is produced, each agent is listed with its real status and time.
+- **Evidence and trace:** every `[E#]` tag opens its passage. The trace shows the time per agent, the database queries and the model calls. Comparison questions add a table from the knowledge graph.
+- **Library and paper pages:** a timeline and table of the 25 papers; each paper lists its extracted entities and its citations inside the collection.
+- **Graph:** one paper in the middle, the papers that cite it (or that it cites) around it, sorted by research group.
+- **Insights and presentation mode:** charts from the knowledge graph and the measured evaluation; four large slides for a projector.
+- **Keyboard:** `Ctrl+K` opens the command palette, `/` focuses the question box.
 
 The production frontend build is committed in `web/out` and served by FastAPI, so **Node is not needed to run the project**. To rebuild it, use Node.js 20+:
 

@@ -11,7 +11,7 @@ from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import config, db, demo, llm
+from . import config, db, demo, insights, llm
 from .agents import tools, workflow
 
 
@@ -56,6 +56,12 @@ def citation_graph() -> dict:
     """Papers and the citations between them, for the server hall."""
     links = db.run("MATCH (a:Paper)-[:CITES]->(b:Paper) RETURN a.id AS s, b.id AS t")
     return {"papers": tools.all_papers(), "links": links}
+
+
+@app.get("/api/insights")
+def collection_insights() -> dict:
+    """Collection figures, evaluation results and recorded agent timings."""
+    return insights.collect()
 
 
 @app.get("/api/paper/{paper_id}")

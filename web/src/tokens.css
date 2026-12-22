@@ -1,0 +1,15 @@
+/* Night is the default; paper (ivory) is the alternative. */
+:root {
+  --canvas: #140e0a; --surface: #1e1611; --sunken: #18110d; --border: #35291f; --strong: #56432f;
+  --ink: #f4eadc; --ink2: #d3c4b0; --muted: #a8977f; --accent: #ec9147; --on: #1d0f05; --tint: #33210f; --tint2: #281b10; --select: #5a3716;
+  --general: #3987e5; --nested: #d55181; --bio: #3faa5a; --data: #f0a84b; --metric: #6fd0e8; --danger: #ff8a5c; --warn: #e8a33d;
+  --ok: #55c455; --s1: #3987e5; --s2: #199e70; --s3: #c98500; --s4: #9085e9;
+  color-scheme: dark;
+}
+:root[data-theme="paper"] {
+  --canvas: #f5efe4; --surface: #fcf8f1; --sunken: #eee5d6; --border: #e3d6c2; --strong: #c9b59a;
+  --ink: #2a1c12; --ink2: #4f3d2e; --muted: #6b5848; --accent: #9a4610; --on: #fff7ec; --tint: #f4e5d3; --tint2: #f8eee1; --select: #ebd2b4;
+  --general: #1c5fb0; --nested: #ab2760; --bio: #006300; --data: #9a5b00; --metric: #1d6f96; --danger: #a63a00; --warn: #8f5600;
+  --ok: #006300; --s1: #2a78d6; --s2: #0f7f57; --s3: #a86f00; --s4: #4a3aa7;
+  color-scheme: light;
+}
