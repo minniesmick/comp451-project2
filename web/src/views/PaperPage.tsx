@@ -64,6 +64,23 @@ export default function PaperPage({ id, collection, research }: { id: number; co
             </div>
           );
         })}
+        {graph && graph.links.length > 0 && (
+          <div className="entities">
+            <h3>Relations</h3>
+            <ul className="relations">
+              {graph.links.map((link) => {
+                const [from, to] = [link.s, link.t].map((end) => graph.nodes.find((n) => n.id === end));
+                return from && to && (
+                  <li key={`${link.s}-${link.type}-${link.t}`}>
+                    <button className="tag" onClick={() => pick(from.id, from.name)}>{from.name}</button>
+                    <span>{link.type.replaceAll("_", " ").toLowerCase()}</span>
+                    <button className="tag" onClick={() => pick(to.id, to.name)}>{to.name}</button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
         {picked && (
           <div className="card shared">
             <h3>Papers that mention “{picked.name}”</h3>
