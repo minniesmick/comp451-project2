@@ -1,5 +1,7 @@
 # Design Review: Cited Constellations
 
+> This review describes the previous interface. Its screenshots are in the git history.
+
 Reviewed against: [the selected direction contract](./.impeccable/surfaces/web-src-app-tsx.md)
 Philosophy: Cited Constellations — luxury dark editorial research workspace
 Date: 2026-12-10
