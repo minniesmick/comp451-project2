@@ -59,10 +59,26 @@ def extract_text() -> None:
         print(f"text  {paper['id']:02d} {paper['short']}: {len(pages)} pages, {sum(map(len, pages)):,} chars")
 
 
+def _without_appendix(reference_text: str) -> str:
+    """Cut an appendix that follows the reference list. It starts at 'Appendix ...' or at a heading such as 'A Datasets'.
+
+    A reference title can also start a line with 'A ...', so the letter heading only counts without a full stop in it
+    and right after a finished entry or a page number.
+    """
+    lines = reference_text.splitlines()
+    previous = ""
+    for i, line in enumerate(lines):
+        line = line.strip()
+        if re.match(r"Appendix\b", line) or (re.fullmatch(r"A [A-Z][^.]{3,60}", line) and re.search(r"(\.|^\d+)$", previous)):
+            return "\n".join(lines[:i])
+        previous = line or previous
+    return reference_text
+
+
 def split_references(full_text: str) -> tuple[str, str]:
-    """Return (body, references). The references start at the last 'References' heading."""
-    matches = list(re.finditer(r"^\s*(?:\d+\.?\s*)?(References|REFERENCES|Bibliography)\s*$", full_text, re.M))
+    """Return (body, references). The references start at the last 'References' heading and end before an appendix."""
+    matches = list(re.finditer(r"^\s*(?:\d+\.?\s*)?(References|REFERENCES|Bibliography|Bibliographical References)\s*$", full_text, re.M))
     if not matches:
         return full_text, ""
     start = matches[-1].start()
-    return full_text[:start], full_text[start:]
+    return full_text[:start], _without_appendix(full_text[start:])

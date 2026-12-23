@@ -27,21 +27,27 @@ def resolve_paper(text: str, last_list: list[int] | None = None, focus: int | No
 
     Fuzzy title matching only answers when exactly one paper fits; a topic phrase that fits many titles resolves to nothing.
     """
-    lowered = text.lower()
+    lowered = text.lower().strip(" .?!")
     if last_list:
         for word, number in ORDINALS.items():
-            if re.search(r"\b" + re.escape(word) + r"\b", lowered):
+            # "the first paper", "the second one" or just "the last"; not "the last layer" or "the first paper to use CNNs"
+            if re.search(r"\b" + word + r"\s+(paper|one|study|article|work)\b(?!\s+(to|that|which|who)\b)|(^|\bthe\s+)" + word + r"$", lowered):
                 index = number - 1 if number > 0 else len(last_list) - 1
                 if 0 <= index < len(last_list):
                     return last_list[index]
-    if focus and re.search(r"\b(this|that|the same|the) (paper|work|study|article)\b|^(it|this|that)$", lowered.strip(" .?")):
+    if focus and re.search(r"\b(this|that|the same|the) (paper|work|study|article)\b|^(it|this|that)$", lowered):
         return focus
     if not fuzzy:
         return None
+    papers = all_papers()
+    exact = [p["id"] for p in papers if lowered in (p["short"].lower(), p["title"].lower())]
+    if len(exact) == 1:
+        return exact[0]
     scored = []
-    for p in all_papers():
-        score = max(fuzz.partial_ratio(lowered, p["title"].lower()) if len(lowered) >= 6 else 0,
-                    100 if len(p["short"]) > 3 and p["short"].lower() in lowered else 0)
+    for p in papers:
+        # the short name counts only as a whole word: "BERT" must not match inside "SciBERT" or "RoBERTa"
+        named = re.search(r"(?<![\w-])" + re.escape(p["short"].lower()) + r"(?![\w-])", lowered)
+        score = max(fuzz.partial_ratio(lowered, p["title"].lower()) if len(lowered) >= 6 else 0, 100 if named else 0)
         scored.append((score, p["id"]))
     scored.sort(reverse=True)
     if scored and scored[0][0] >= 90 and (len(scored) == 1 or scored[1][0] < 90):
@@ -57,15 +63,18 @@ def _lucene(query: str) -> str:
 def chunk_search(query: str, k: int = 8, paper_ids: list[int] | None = None) -> list[dict]:
     """Hybrid search over chunks: vector similarity and full text, fused with reciprocal rank fusion."""
     vector = llm.embed([query])[0]
+    # Both indexes rank the whole collection and the paper filter comes after, so a scoped search has to ask for every chunk:
+    # with only the top few, a paper whose chunks rank lower would get no passage at all.
+    n = db.run("MATCH (c:Chunk) RETURN count(c) AS n")[0]["n"] if paper_ids else k * 4
     flt = "WHERE $ids IS NULL OR node.paper_id IN $ids"
     semantic = db.run(
         f"CALL db.index.vector.queryNodes($index, $n, $vec) YIELD node, score {flt} "
         "RETURN elementId(node) AS key, node.text AS text, node.paper_id AS paper_id, node.index AS idx, score",
-        index=config.VECTOR_INDEX, n=k * 4, vec=vector, ids=paper_ids)
+        index=config.VECTOR_INDEX, n=n, vec=vector, ids=paper_ids)
     lexical = db.run(
         f"CALL db.index.fulltext.queryNodes($index, $q, {{limit: $n}}) YIELD node, score {flt} "
         "RETURN elementId(node) AS key, node.text AS text, node.paper_id AS paper_id, node.index AS idx, score",
-        index=config.FULLTEXT_INDEX, q=_lucene(query), n=k * 4, ids=paper_ids)
+        index=config.FULLTEXT_INDEX, q=_lucene(query), n=n, ids=paper_ids)
     fused: dict[str, dict] = {}
     for ranking in (semantic, lexical):
         for rank, row in enumerate(ranking):

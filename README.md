@@ -153,7 +153,7 @@ python -m paperagents doctor                # checks Neo4j, Ollama, models and g
 python -m paperagents serve                 # http://localhost:8000
 ```
 
-To build the graph yourself instead of loading it, run `python -m paperagents build` (about 1.5 hours with an 8B model on one GPU; finished papers are skipped on restart). `python -m paperagents export` writes the graph for others.
+To build the graph yourself instead of loading it, run `python -m paperagents build` (about 1.5 hours with an 8B model on one GPU; finished papers are skipped on restart). `python -m paperagents export` writes the graph for others. `python -m paperagents refresh` repeats only the steps without an LLM: the reference lists, and the check that removes example names of the schema (such as GENIA) from papers that never mention them.
 
 Ask without the interface: `python -m paperagents ask "Which papers use LUKE-style entity embeddings?"`
 
@@ -279,11 +279,11 @@ Latest run with `qwen3:8b` on 20 questions ([eval/RESULTS.md](eval/RESULTS.md)).
 
 | Measure | Result |
 |---|---|
-| Gold paper retrieved as evidence | 79% |
-| Answer sentences carrying a citation | 90% |
+| Gold paper retrieved as evidence | 100% |
+| Answer sentences carrying a citation | 91% |
 | Sentences the verifier supports | 100% |
 | Citation precision / recall (3 questions) | 100% / 100% |
-| Median latency | 6.8 s |
+| Median latency (Apple M3 Pro) | 38.8 s |
 
 ## Troubleshooting
 
@@ -294,7 +294,6 @@ Latest run with `qwen3:8b` on 20 questions ([eval/RESULTS.md](eval/RESULTS.md)).
 
 ## Roadmap
 
-- [ ] Check entity extraction errors (the CoNLL-2003 page lists later models such as LUKE and BERT)
 - [ ] Merge dataset spelling variants such as "ACE 2005" and "ACE2005"
 - [ ] Extend the citation evaluation beyond 3 questions
 - [ ] Automated interface tests

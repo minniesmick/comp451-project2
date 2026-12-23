@@ -56,6 +56,10 @@ def run(state: State) -> dict:
     counts_or_ranks = re.search(r"\b(how many|most|least|each|per|both|number of|count|rank\w*|top|common\w*|highest|lowest|average|more than|fewer|at least)\b", state["question"], re.I)
     if intent == "graph_query" and not counts_or_ranks:
         intent = "qa"          # "which papers do X" is a lookup in the texts; only counting, ranking and combining questions go to generated Cypher
+    asks_which_paper = re.search(r"\bwhich\s+(\w+\s+){0,2}papers?\b|\bwhat\s+papers?\b", state["question"], re.I)
+    refers_back = tools.resolve_paper(state["question"], memory.get("last_list"), memory.get("focus"), fuzzy=False)
+    if intent in ("qa", "compare") and asks_which_paper and not wants_comparison and not refers_back:
+        intent, paper_ids = "qa", []          # "which paper evaluates BERT and XLNet" looks for a paper: search all of them, not only the BERT paper
     if intent == "qa" and len(paper_ids) >= 2 and wants_comparison:
         intent = "compare"
     if intent == "compare" and len(paper_ids) < 2:

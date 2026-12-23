@@ -15,6 +15,7 @@ def main() -> None:
     sub.add_parser("download", help="download the 25 PDFs and extract their text")
     sub.add_parser("citations", help="print citation statistics (no database needed)")
     sub.add_parser("build", help="build the knowledge graph in Neo4j (needs Docker and Ollama)")
+    sub.add_parser("refresh", help="redo citations and the check of copied example names on the existing graph (no LLM needed)")
     sub.add_parser("export", help="write the graph to export/graph.jsonl")
     sub.add_parser("load", help="load export/graph.jsonl into an empty Neo4j (no LLM needed)")
     sub.add_parser("doctor", help="check Neo4j, Ollama and the models")
@@ -58,6 +59,10 @@ def main() -> None:
         from . import kg
 
         kg.build()
+    elif args.cmd == "refresh":
+        from . import kg
+
+        kg.refresh()
     elif args.cmd == "export":
         from . import kg
 

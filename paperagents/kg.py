@@ -42,6 +42,12 @@ RELATIONS = [
     {"label": "ON_DATASET", "description": "A result is obtained on a dataset."},
     {"label": "HAS_LIMITATION", "description": "A model or method has a stated limitation."},
 ]
+# The LLM sometimes copies the example names of the descriptions above into its answer for a text that never mentions them.
+# These patterns cover the spellings the papers use; prune_copied_examples() removes a link when none of them is in the paper.
+EXAMPLE_SPELLINGS = {
+    "Dataset": {"CoNLL-2003": r"conll\W{0,3}(20)?03", "GENIA": r"genia", "ACE 2005": r"\bace\W{0,3}(20)?05"},
+    "ModelArchitecture": {"BERT": r"bert", "BiLSTM-CRF": r"lstm\W{0,3}(\w+\W{1,3}){0,2}crf", "LUKE": r"\bluke\b"},
+}
 _MM = ["ResearchMethod", "ModelArchitecture"]
 POTENTIAL_SCHEMA = (
     [(a, "BASED_ON", b) for a in _MM for b in _MM]
@@ -92,6 +98,8 @@ def write_paper_and_citation_layers(all_papers: list[dict]) -> None:
         rows=all_papers,
     )
     found = citations.extract(all_papers)
+    db.run("MATCH (x:Reference) DETACH DELETE x")          # start clean, so entries of an earlier parse do not stay behind
+    db.run("MATCH (:Paper)-[c:CITES]->(:Paper) DELETE c")
     rows = [
         {"id": f"{pid}-{i}", "paper": pid, "raw": e["raw"], "title": e["title"], "year": e["year"], "cites": e["cites"]}
         for pid, entries in found["entries"].items() for i, e in enumerate(entries)
@@ -138,6 +146,7 @@ def build(only: list[int] | None = None) -> None:
         print(f"build {paper['id']:02d} {paper['short']} ...", flush=True)
         asyncio.run(pipeline.run_async(text=_body(paper), document_metadata={"paper_id": str(paper["id"])}))
         link_document(paper["id"])
+    prune_copied_examples()
     print(summary())
 
 
@@ -151,6 +160,46 @@ def link_document(paper_id: int) -> None:
         id=paper_id,
     )
     db.run("MATCH (p:Paper {id: $id}) SET p.built = true", id=paper_id)
+
+
+def refresh() -> None:
+    """Repeat the steps that need no LLM on an existing graph: the citation layer and the check of copied example names."""
+    db.wait_until_ready()
+    write_paper_and_citation_layers(papers.load())
+    prune_copied_examples()
+    print(summary())
+
+
+def _plain(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "", name.lower())
+
+
+def prune_copied_examples() -> int:
+    """Remove links between a paper and an example name of the schema that its text does not contain. Returns the number of links."""
+    texts = {}
+    for paper in papers.load():          # the paper's own words, appendix included; a name in the reference list is no evidence of use
+        full = papers.text_path(paper).read_text(encoding="utf-8")
+        body, references = papers.split_references(full)
+        texts[paper["id"]] = body + "\n" + full[len(body) + len(references):]
+    removed = 0
+    for label, spellings in EXAMPLE_SPELLINGS.items():
+        patterns = {_plain(name): re.compile(pattern, re.I) for name, pattern in spellings.items()}
+        for row in db.run(f"MATCH (p:Paper)-[:MENTIONS]->(e:{label}) WHERE e.name IS NOT NULL RETURN p.id AS paper, elementId(e) AS entity, e.name AS name"):
+            pattern = patterns.get(_plain(row["name"]))
+            if pattern is None or pattern.search(texts[row["paper"]]):
+                continue
+            # the relations extracted together with the name go too, unless another chunk also holds both ends
+            db.run(
+                "MATCH (p:Paper {id: $paper})-[m:MENTIONS]->(e) WHERE elementId(e) = $entity DELETE m "
+                "WITH p, e MATCH (p)-[:HAS_CHUNK]->(c:Chunk)<-[f:FROM_CHUNK]-(e) WITH e, collect(c) AS chunks, collect(f) AS links "
+                "FOREACH (f IN links | DELETE f) "
+                "WITH e, chunks UNWIND chunks AS c MATCH (c)<-[:FROM_CHUNK]-(x)-[r]-(e) WHERE x <> e "
+                "AND NOT EXISTS { MATCH (x)-[:FROM_CHUNK]->(:Chunk)<-[:FROM_CHUNK]-(e) } WITH DISTINCT r DELETE r",
+                paper=row["paper"], entity=row["entity"])
+            removed += 1
+            print(f"  removed {label} {row['name']} from paper {row['paper']} (not in its text)")
+    db.run("MATCH (e:__Entity__) WHERE NOT (e)-[:FROM_CHUNK]->() DETACH DELETE e")
+    return removed
 
 
 def summary() -> str:

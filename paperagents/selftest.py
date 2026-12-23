@@ -38,7 +38,7 @@ def _stand_in_models(plan: dict, cypher: str | None = None):
 
 
 def run() -> None:
-    from .agents import graph_query, tools, workflow
+    from .agents import graph_query, planner, tools, workflow
 
     results = []
     print("Knowledge graph")
@@ -52,6 +52,22 @@ def run() -> None:
     lookups = [q for q in questions if q.get("type") == "lookup"]
     hits = sum(bool(set(q["gold"]) & set(tools.title_matches(q["q"]))) for q in lookups)
     results.append(_check("gold paper among title matches", hits >= len(lookups) * 0.7, f"{hits}/{len(lookups)}"))
+
+    print("Paper names")
+    papers = tools.all_papers()
+    wrong = [p["short"] for p in papers for text in (p["short"], p["title"], f"the {p['short']} paper") if tools.resolve_paper(text) != p["id"]]
+    results.append(_check("short names and titles find their paper", not wrong, ", ".join(wrong)))
+    listed = [25, 2, 16]
+    phrases = {"the first paper": 25, "Show me the details of the second one": 2, "the last": 16, "RoBERTa": None,
+               "Which model was the first to use CNNs?": None, "What happens in the last layer?": None, "the first paper to use CNNs": None}
+    wrong = [text for text, expected in phrases.items() if tools.resolve_paper(text, listed) != expected]
+    results.append(_check("'first', 'last' only mean the list when a paper is meant", not wrong, ", ".join(wrong)))
+    with _stand_in_models({"intent": "compare", "paper_mentions": ["BERT", "LUKE"], "topic": "NER", "subtasks": []}):
+        lookup = planner.run({"question": "Which paper evaluates BERT and LUKE?"})["plan"]
+        about = planner.run({"question": "What does the BERT paper say about LUKE?"})["plan"]
+        versus = planner.run({"question": "How do BERT and LUKE differ?"})["plan"]
+    results.append(_check("'which paper' searches the whole collection, a comparison stays on its papers",
+                          (lookup["intent"], lookup["paper_ids"], versus["intent"], versus["paper_ids"], about["paper_ids"]) == ("qa", [], "compare", [8, 9], [8, 9])))
 
     print("Graph query agent safety")
     for bad in ("MATCH (n) DETACH DELETE n", "CALL db.labels() YIELD label RETURN label", "MATCH (p:Paper) SET p.x = 1 RETURN p"):
