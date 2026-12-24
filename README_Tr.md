@@ -155,7 +155,7 @@ python -m paperagents doctor                # Neo4j, Ollama, modeller ve grafı 
 python -m paperagents serve                 # http://localhost:8000
 ```
 
-Grafı yüklemek yerine kendiniz kurmak için `python -m paperagents build` çalıştırın (tek GPU'da 8B modelle yaklaşık 1,5 saat; yeniden başlatınca biten makaleler atlanır). `python -m paperagents export` grafı başkaları için dışa aktarır.
+Grafı yüklemek yerine kendiniz kurmak için `python -m paperagents build` çalıştırın (tek GPU'da 8B modelle yaklaşık 1,5 saat; yeniden başlatınca biten makaleler atlanır). `python -m paperagents export` grafı başkaları için dışa aktarır. `python -m paperagents refresh` yalnızca LLM gerektirmeyen adımları yineler: kaynakça listeleri ve şemadaki örnek adları (GENIA gibi) onlardan hiç söz etmeyen makalelerden silen denetim.
 
 Arayüzsüz soru sormak için: `python -m paperagents ask "Which papers use LUKE-style entity embeddings?"`
 
@@ -277,11 +277,11 @@ docker-compose.yml      # Neo4j 5 + APOC
 
 | Ölçüm | Sonuç |
 |---|---|
-| Doğru makalenin kanıt olarak getirilmesi | %79 |
-| Atıf taşıyan yanıt cümleleri | %90 |
+| Doğru makalenin kanıt olarak getirilmesi | %100 |
+| Atıf taşıyan yanıt cümleleri | %91 |
 | Denetçinin desteklediği cümleler | %100 |
 | Atıf kesinliği / duyarlılığı (3 soru) | %100 / %100 |
-| Ortanca yanıt süresi | 6,8 sn |
+| Ortanca yanıt süresi (Apple M3 Pro) | 38,8 sn |
 
 ## Sorun giderme
 
@@ -292,7 +292,6 @@ docker-compose.yml      # Neo4j 5 + APOC
 
 ## Yol haritası
 
-- [ ] Varlık çıkarım hatalarını incelemek (CoNLL-2003 sayfasında LUKE, BERT gibi sonraki modeller görünüyor)
 - [ ] "ACE 2005" ve "ACE2005" gibi veri kümesi yazımlarını birleştirmek
 - [ ] Atıf değerlendirmesini 3 sorudan fazlasına genişletmek
 - [ ] Otomatik arayüz testleri

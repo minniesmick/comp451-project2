@@ -32,7 +32,7 @@ def split_entries(reference_text: str) -> list[str]:
     """
     lines = [ln.strip() for ln in reference_text.splitlines()]
     lines = [ln for ln in lines if ln and not re.fullmatch(r"\d{1,3}", ln)]
-    if lines and re.match(r"(?i)^(\d+\.?\s*)?(references|bibliography)$", lines[0]):
+    if lines and re.match(r"(?i)^(\d+\.?\s*)?(references|bibliography|bibliographical references)$", lines[0]):
         lines = lines[1:]
     entries: list[str] = []
     for line in lines:
